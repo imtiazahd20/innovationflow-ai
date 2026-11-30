@@ -57,3 +57,48 @@ export function daysLeftLabel(days: number): string {
   if (days === 1) return "tomorrow";
   return `in ${days} days`;
 }
+
+// Judging progress, from the judging_progress() database function. A review is one invited
+// judge scoring one idea on every criterion, so a challenge expects ideas x judges reviews.
+export type ProgressRow = {
+  challenge_id: string;
+  judges: number;
+  ideas: number;
+  criteria: number;
+  reviews_done: number;
+};
+
+export type Progress = { done: number; expected: number; judges: number };
+
+export type JudgingProgress = {
+  overall: Progress;
+  byChallenge: Map<string, Progress>;
+};
+
+export function buildJudgingProgress(rows: readonly ProgressRow[]): JudgingProgress {
+  const byChallenge = new Map<string, Progress>();
+  const overall: Progress = { done: 0, expected: 0, judges: 0 };
+  for (const r of rows) {
+    const expected = r.criteria > 0 ? Math.max(0, r.ideas) * Math.max(0, r.judges) : 0;
+    const done = Math.min(Math.max(0, r.reviews_done), expected);
+    byChallenge.set(r.challenge_id, { done, expected, judges: r.judges });
+    overall.done += done;
+    overall.expected += expected;
+    overall.judges += r.judges;
+  }
+  return { overall, byChallenge };
+}
+
+// Whole percent, rounded down so 99.6% never shows as "100%" before judging is finished.
+export function progressPercent(p: Progress): number | null {
+  if (p.expected === 0) return null;
+  return Math.floor((p.done / p.expected) * 100);
+}
+
+// Short text for a challenge card, or null when there is nothing to judge yet.
+export function progressLabel(p: Progress | undefined): string | null {
+  if (!p || p.judges === 0) return null;
+  if (p.expected === 0) return "judging: nothing to score yet";
+  if (p.done === p.expected) return "judging complete";
+  return `judging ${p.done} of ${p.expected} reviews`;
+}

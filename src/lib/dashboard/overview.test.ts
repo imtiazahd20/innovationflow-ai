@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOverview, daysLeftLabel, daysUntil } from "./overview";
+import { buildJudgingProgress, buildOverview, daysLeftLabel, daysUntil, progressLabel, progressPercent } from "./overview";
 
 const challenges = [
   { id: "a", title: "Alpha", status: "published", deadline: "2026-11-30" },
@@ -53,5 +53,41 @@ describe("daysLeftLabel", () => {
     expect(daysLeftLabel(0)).toBe("today");
     expect(daysLeftLabel(1)).toBe("tomorrow");
     expect(daysLeftLabel(12)).toBe("in 12 days");
+  });
+});
+
+describe("buildJudgingProgress", () => {
+  const rows = [
+    { challenge_id: "a", judges: 2, ideas: 3, criteria: 6, reviews_done: 4 },
+    { challenge_id: "b", judges: 0, ideas: 5, criteria: 6, reviews_done: 0 },
+    { challenge_id: "c", judges: 1, ideas: 0, criteria: 6, reviews_done: 0 },
+    { challenge_id: "d", judges: 3, ideas: 2, criteria: 0, reviews_done: 0 },
+  ];
+
+  it("expects ideas x judges reviews and adds them up", () => {
+    const p = buildJudgingProgress(rows);
+    expect(p.byChallenge.get("a")).toEqual({ done: 4, expected: 6, judges: 2 });
+    expect(p.byChallenge.get("d")?.expected).toBe(0); // no criteria means nothing to score
+    expect(p.overall).toEqual({ done: 4, expected: 6, judges: 6 });
+  });
+
+  it("never reports more reviews done than expected", () => {
+    const p = buildJudgingProgress([{ challenge_id: "x", judges: 1, ideas: 1, criteria: 2, reviews_done: 5 }]);
+    expect(p.byChallenge.get("x")?.done).toBe(1);
+  });
+
+  it("works out a percent, rounded down, or none when nothing is expected", () => {
+    expect(progressPercent({ done: 4, expected: 6, judges: 2 })).toBe(66);
+    expect(progressPercent({ done: 199, expected: 200, judges: 2 })).toBe(99);
+    expect(progressPercent({ done: 0, expected: 0, judges: 0 })).toBeNull();
+  });
+
+  it("labels each challenge card", () => {
+    const p = buildJudgingProgress(rows);
+    expect(progressLabel(p.byChallenge.get("a"))).toBe("judging 4 of 6 reviews");
+    expect(progressLabel(p.byChallenge.get("b"))).toBeNull();
+    expect(progressLabel(p.byChallenge.get("c"))).toBe("judging: nothing to score yet");
+    expect(progressLabel({ done: 6, expected: 6, judges: 2 })).toBe("judging complete");
+    expect(progressLabel(undefined)).toBeNull();
   });
 });
