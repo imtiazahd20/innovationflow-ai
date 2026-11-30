@@ -2,7 +2,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { APP_NAME } from "@/lib/config";
-import { buildOverview, daysLeftLabel, type Overview } from "@/lib/dashboard/overview";
+import {
+  buildJudgingProgress,
+  buildOverview,
+  daysLeftLabel,
+  progressLabel,
+  progressPercent,
+  type Overview,
+  type Progress,
+  type ProgressRow,
+} from "@/lib/dashboard/overview";
 import { formatDate } from "@/lib/format";
 import { ROLE_LABELS, canManageChallenges, type Workspace } from "@/lib/orgs/roles";
 import { prepareWorkspaces } from "@/lib/orgs/server";
@@ -73,6 +82,12 @@ async function DashboardContent({
     : { data: [], error: null };
   if (ideasError) console.error("load idea counts failed", ideasError.code);
   const overview = buildOverview(challenges, (ideaRows ?? []).map((r) => r.challenge_id), todayISO());
+  // How far the invited judges have got (a database function, because scores aren't readable).
+  const { data: progressRows, error: progressError } = challenges.length
+    ? await supabase.rpc("judging_progress")
+    : { data: [], error: null };
+  if (progressError) console.error("load judging progress failed", progressError.code);
+  const progress = progressError ? null : buildJudgingProgress((progressRows ?? []) as ProgressRow[]);
   // Challenges where someone invited me to judge (answered by a database function).
   const { data: judgeRows } = await supabase.rpc("my_judging_challenges");
   const judging = Array.isArray(judgeRows) ? (judgeRows as { id: string; title: string; deadline: string }[]) : [];
@@ -93,7 +108,7 @@ async function DashboardContent({
         </div>
       </header>
 
-      {!loadFailed && challenges.length > 0 ? <OverviewStrip overview={overview} ideasKnown={!ideasError} /> : null}
+      {!loadFailed && challenges.length > 0 ? <OverviewStrip overview={overview} ideasKnown={!ideasError} judging={progress?.overall ?? null} /> : null}
 
       <WorkspaceList workspaces={workspaces} />
 
@@ -143,6 +158,7 @@ async function DashboardContent({
                             (overview.ideasByChallenge.get(challenge.id) ?? 0) === 1 ? "idea" : "ideas"
                           }`
                         : ""}
+                      {progressLabel(progress?.byChallenge.get(challenge.id)) ? ` · ${progressLabel(progress?.byChallenge.get(challenge.id))}` : ""}
                       {managed.length > 1 && workspaceName.get(challenge.organization_id)
                         ? ` · ${workspaceName.get(challenge.organization_id)}`
                         : ""}
@@ -188,19 +204,35 @@ async function DashboardContent({
 }
 
 // Headline numbers for the challenges this person manages.
-function OverviewStrip({ overview, ideasKnown }: { overview: Overview; ideasKnown: boolean }) {
+function OverviewStrip({
+  overview,
+  ideasKnown,
+  judging,
+}: {
+  overview: Overview;
+  ideasKnown: boolean;
+  judging: Progress | null;
+}) {
   const next = overview.nextDeadline;
+  const percent = judging ? progressPercent(judging) : null;
   const stats: { label: string; value: string; note?: string }[] = [
     { label: "Challenges", value: String(overview.total) },
     { label: "Published", value: String(overview.published), note: `${overview.drafts} draft${overview.drafts === 1 ? "" : "s"}` },
     ...(ideasKnown ? [{ label: "Ideas received", value: String(overview.ideas) }] : []),
+    ...(judging
+      ? [
+          percent === null
+            ? { label: "Judging", value: "–", note: judging.judges === 0 ? "No judges invited" : "Nothing to score yet" }
+            : { label: "Judging", value: `${percent}%`, note: `${judging.done} of ${judging.expected} reviews` },
+        ]
+      : []),
   ];
   return (
     <section aria-labelledby="overview-heading" className="flex flex-col gap-3">
       <h2 id="overview-heading" className="text-sm font-black uppercase tracking-widest text-flow-ink">
         Overview
       </h2>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border-2 border-flow-ink bg-white p-4 shadow-[3px_3px_0_0_#0d0d0d]">
             <dt className="text-xs font-black uppercase tracking-wide text-zinc-700">{s.label}</dt>
