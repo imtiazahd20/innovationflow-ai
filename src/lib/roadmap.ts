@@ -83,8 +83,8 @@ export const ROADMAP: RoadmapPhase[] = [
       {
         id: "core-org-dashboard",
         title: "Organisation dashboard",
-        detail: "Overview of challenges, ideas and the next deadline is live; judging progress comes with analytics.",
-        status: "in-progress",
+        detail: "Challenges, ideas, next deadline and judging progress (reviews finished out of expected), overall and per challenge.",
+        status: "done",
       },
       {
         id: "core-notifications",
@@ -98,8 +98,12 @@ export const ROADMAP: RoadmapPhase[] = [
         detail: "Recorded by the database; admins and organisers see it on the workspace page.",
         status: "done",
       },
-      { id: "core-migrations", title: "Database changes tracked with the free Supabase CLI", status: "next" },
-      { id: "core-google-login", title: "Sign in with Google or Microsoft", status: "planned" },
+      {
+        id: "core-migrations",
+        title: "Database changes tracked with the free Supabase CLI",
+        detail: "Every applied change is recorded in the CLI's history table; see docs/DATABASE_CHANGES.md.",
+        status: "done",
+      },
     ],
   },
   {
@@ -113,8 +117,8 @@ export const ROADMAP: RoadmapPhase[] = [
       { id: "sp-template", title: "Draft a plan from a template", status: "done" },
       { id: "sp-ai-draft", title: "Draft the plan with AI (Google Gemini, free tier)", status: "done" },
       { id: "sp-publish", title: "Publish a challenge with a shareable link", status: "done" },
-      { id: "sp-lifecycle", title: "Statuses: draft, published, active, completed, archived", status: "planned" },
-      { id: "sp-programs", title: "Innovation programmes that group several challenges", status: "planned" },
+      { id: "sp-lifecycle", title: "Statuses: draft, published, active, completed, archived", status: "next" },
+      { id: "sp-programs", title: "Innovation programmes that group several challenges", status: "next" },
       { id: "sp-formats", title: "Event formats: internal, external, hybrid, virtual, university, developer", status: "planned" },
       { id: "sp-ai-generator", title: "Full AI Challenge Generator: title, eligibility, rubric, metrics, messages", status: "planned" },
       { id: "sp-event-page", title: "Event page: schedule, countdown, FAQ, rules, resources, announcements", status: "planned" },
@@ -204,6 +208,12 @@ export const ROADMAP: RoadmapPhase[] = [
       { id: "int-github", title: "GitHub repository links on submissions", status: "planned" },
       { id: "int-email", title: "Email notifications on a free email-service tier", status: "planned" },
       {
+        id: "core-google-login",
+        title: "Sign in with Google or Microsoft",
+        detail: "Free; moved here from Phase 3 at the owner's request. Needs the owner to create sign-in credentials.",
+        status: "planned",
+      },
+      {
         id: "saas-billing-live",
         title: "Take real payments",
         status: "deferred",
@@ -252,6 +262,15 @@ export const ROADMAP: RoadmapPhase[] = [
 
 // Newest first.
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-11-30",
+    title: "Judging progress and database change tracking",
+    changes: [
+      "The dashboard shows how far judging has got: reviews finished out of expected, overall and on each challenge.",
+      "Every database change is now recorded in the Supabase CLI's history, so the code and the live database can't drift apart unnoticed.",
+      "Phase 3 (core platform) is complete; Google sign-in moved to a later phase.",
+    ],
+  },
   {
     date: "2026-11-28",
     title: "Activity log and notifications",
