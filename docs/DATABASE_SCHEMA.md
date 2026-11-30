@@ -38,7 +38,10 @@ erDiagram
 Key functions: `has_org_role`, `is_org_member`, `can_manage_challenge`, `ensure_workspace`,
 `accept_org_invites`, `remove_org_member`, `get_public_challenge`, `submit_idea`, `judging_role`, `get_judging`, `save_scores`,
 `my_judging_challenges`, `idea_totals`, `discussion_viewer`, `get_discussion`, `post_comment`,
-`delete_comment`, `upload_path_ok`. Storage bucket: `idea-files`.
+`delete_comment`, `upload_path_ok`, `judging_progress`. Storage bucket: `idea-files`.
+
+Applied changes are recorded in `supabase_migrations.schema_migrations` (the Supabase CLI's
+history table). How to make a change: `docs/DATABASE_CHANGES.md`.
 
 ## 2. Proposed additions (not applied yet)
 

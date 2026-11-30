@@ -79,7 +79,7 @@ exports · notifications · activity/audit log · AI usage limits · plans and b
 |---|---|---|---|
 | 1 | Attachment bucket is **public**; files are protected only by unguessable paths, forever | Medium: a forwarded link leaks a private file | **Kept as is by the owner's decision (28 Nov 2026).** Revisit only if requirements change. |
 | 2 | Judge access matches the signed-in email | Low: safe because email confirmation is on (verified) | Keep confirmation on; move judges into organisation roles in Phase 3 |
-| 3 | Database changes applied by hand (Supabase shows "No migrations") | Medium: production and repo can drift | Track with the free Supabase CLI |
+| 3 | Database changes applied by hand (Supabase shows "No migrations") | Medium: production and repo can drift | **Fixed (30 Nov 2026):** every change is recorded in the CLI's history table; see `docs/DATABASE_CHANGES.md` |
 | 4 | No lockfile in git | Low: builds can pick up new library versions unexpectedly | Commit `package-lock.json` (decision for the owner) |
 | 5 | No limit on AI calls per user | Low now (free tier caps it) | AI usage log and daily limits (Phase 7) |
 | 6 | Public idea form relies on a honeypot and caps | Low | Add per-IP rate limiting if spam appears (free, in the database) |

@@ -33,13 +33,13 @@ The live version of this roadmap is the **Roadmap** tab in the app (`/roadmap`),
 |---|---|
 | 1. Audit | ✅ Feature inventory, gap analysis, security review, Roadmap tab |
 | 2. Architecture | ✅ Technical architecture and database docs · ➡️ PRD, role and permission matrix, user journeys |
-| 3. Core platform | ➡️ `organizations` + `organization_members` tables · backfill one workspace per existing user · switch challenge access to membership · invite colleagues · app navigation · private file links · Supabase CLI migrations |
-| 4. Sprint Planner | Lifecycle statuses · programmes · event formats and event page · full AI Challenge Generator · registration and profiles · teams · AI team matching · mentors · CSV export |
+| 3. Core platform | ✅ Workspaces and roles · invitations · app navigation · dashboard overview and judging progress · notifications · activity log · Supabase CLI migration history (private file links dropped by the owner; Google sign-in moved to Phase 9) |
+| 4. Sprint Planner | ➡️ Lifecycle statuses · programmes · event formats and event page · full AI Challenge Generator · registration and profiles · teams · AI team matching · mentors · CSV export |
 | 5. AI Judge & Copilot | Richer submissions · edit until deadline · AI Submission Copilot · AI Judge with evidence and confidence · AI vs human comparison · assignments and conflicts of interest · private leaderboard · winners and showcase |
 | 6. Impact Tracker | Pipeline stages · convert idea to project · project workspace · experiments · estimated vs verified impact and ROI · AI advisor |
 | 7. AI layer | Provider abstraction · usage log and limits · evaluation log · report generator |
 | 8. Analytics | Role dashboards · hackathon analytics · impact reports · CSV and printable exports |
-| 9. SaaS and integrations | Configurable plans and limits · Stripe test-mode billing · Slack/Teams webhooks · calendar files · GitHub links · free-tier email |
+| 9. SaaS and integrations | Configurable plans and limits · Stripe test-mode billing · Slack/Teams webhooks · calendar files · GitHub links · free-tier email · Google sign-in |
 | 10. Testing | Browser tests for the five workflows (Playwright) · responsive checks |
 
 ## Decision needed before Phase 3

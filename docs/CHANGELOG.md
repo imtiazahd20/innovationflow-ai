@@ -2,6 +2,19 @@
 
 The in-app Roadmap tab shows the same entries (from `src/lib/roadmap.ts`).
 
+## 2026-11-30 — Judging progress and database change tracking (Phase 3 complete)
+
+- Migration `20261130000000_judging_progress.sql`: read-only function `judging_progress()` for
+  admins and organisers. A review = one invited judge scoring one idea on every criterion;
+  expected = ideas × invited judges. Test `supabase/tests/progress_check.sql` (7 checks).
+- Dashboard: "Judging" in the overview (percent, reviews finished of expected) and progress on
+  each challenge card.
+- Database changes are recorded in the Supabase CLI's history table
+  (`supabase_migrations.schema_migrations`); all 10 migrations recorded on the live project.
+  New: `supabase/config.toml`, `npm run db:history`, `docs/DATABASE_CHANGES.md`, and a test that
+  checks migration names and rollback scripts.
+- Google sign-in moved from Phase 3 to Phase 9 at the owner's request.
+
 ## 2026-11-28 — Activity log and notifications (Phase 3)
 
 - Migration `20261128000000_activity_notifications.sql` (rollback in `supabase/rollback/`): tables
