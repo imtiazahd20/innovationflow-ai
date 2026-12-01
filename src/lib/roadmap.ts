@@ -123,8 +123,13 @@ export const ROADMAP: RoadmapPhase[] = [
         detail: "Published announces the challenge; Active takes ideas; Completed closes them; Archived hides it.",
         status: "done",
       },
-      { id: "sp-programs", title: "Innovation programmes that group several challenges", status: "next" },
-      { id: "sp-formats", title: "Event formats: internal, external, hybrid, virtual, university, developer", status: "planned" },
+      {
+        id: "sp-programs",
+        title: "Innovation programmes that group several challenges",
+        detail: "Name, description and dates; add or remove challenges; a public page listing its public challenges.",
+        status: "done",
+      },
+      { id: "sp-formats", title: "Event formats: internal, external, hybrid, virtual, university, developer", status: "next" },
       { id: "sp-ai-generator", title: "Full AI Challenge Generator: title, eligibility, rubric, metrics, messages", status: "planned" },
       { id: "sp-event-page", title: "Event page: schedule, countdown, FAQ, rules, resources, announcements", status: "planned" },
       { id: "sp-registration", title: "Registration with approval, profiles and skills", status: "planned" },
@@ -267,6 +272,15 @@ export const ROADMAP: RoadmapPhase[] = [
 
 // Newest first.
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-12-02",
+    title: "Innovation programmes",
+    changes: [
+      "New Programmes page: group several challenges under one name, with an optional description and dates.",
+      "Each programme has its own page to add or remove challenges, and a public page listing its public challenges.",
+      "Challenges show which programme they belong to, on the dashboard and on their public page.",
+    ],
+  },
   {
     date: "2026-12-01",
     title: "Challenge statuses",
