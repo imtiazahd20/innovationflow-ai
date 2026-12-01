@@ -2,6 +2,20 @@
 
 The in-app Roadmap tab shows the same entries (from `src/lib/roadmap.ts`).
 
+## 2026-12-02 — Innovation programmes (Phase 4)
+
+- Migration `20261202000000_innovation_programs.sql` (rollback in `supabase/rollback/`): table
+  `innovation_programs` (name, description, start and end dates) managed by a workspace's admins
+  and organisers; optional `challenges.program_id` (deleting a programme keeps its challenges; a
+  challenge can only join a programme of its own workspace and leaves it if moved).
+- `get_public_program()` answers only while the programme has a public challenge and lists only
+  those; `get_public_challenge()` now includes the programme. Activity log: programme created,
+  edited, deleted, challenge added or removed.
+- App: `/dashboard/programs` (list and create), `/dashboard/programs/[id]` (challenges, public
+  link, details, delete), public `/p/[id]`; "Programmes" in the menu; programme shown on the
+  dashboard cards, the challenge page and the public challenge page.
+- Test `supabase/tests/programs_check.sql` (17 checks). No existing data changed.
+
 ## 2026-12-01 — Challenge statuses (Phase 4)
 
 - Migration `20261201000000_challenge_statuses.sql` (rollback in `supabase/rollback/`): statuses

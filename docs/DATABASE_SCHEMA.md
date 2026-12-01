@@ -9,6 +9,8 @@ erDiagram
   organizations ||--o{ organization_members : has
   organizations ||--o{ organization_invites : "waiting to join"
   organizations ||--o{ challenges : contains
+  organizations ||--o{ innovation_programs : runs
+  innovation_programs ||--o{ challenges : groups
   auth_users ||--o{ organization_members : "is a"
   auth_users ||--o{ challenges : created
   challenges ||--o{ judging_criteria : "scored by"
@@ -29,6 +31,7 @@ erDiagram
 | `judging_criteria` | Weighted criteria (weights total 100) | Admins and organisers |
 | `timeline_phases` | Dated phases | Admins and organisers |
 | `ideas` | Submissions (name, email, title, description, private `thread_token`) | Admins and organisers read/delete; visitors insert only via `submit_idea()` |
+| `innovation_programs` | A programme grouping challenges of one workspace (name, description, dates); challenges link to it with `challenges.program_id` | Admins and organisers; public reads via `get_public_program()` |
 | `challenge_judges` | Judges invited to one challenge by email | Admins and organisers |
 | `idea_scores` | One score 0–10 per idea × criterion × judge | Only through `get_judging()` / `save_scores()` |
 | `activity_logs` | What happened in a workspace, written only by triggers | Admins and organisers read |
@@ -38,7 +41,7 @@ erDiagram
 Key functions: `has_org_role`, `is_org_member`, `can_manage_challenge`, `ensure_workspace`,
 `accept_org_invites`, `remove_org_member`, `get_public_challenge`, `submit_idea`, `judging_role`, `get_judging`, `save_scores`,
 `my_judging_challenges`, `idea_totals`, `discussion_viewer`, `get_discussion`, `post_comment`,
-`delete_comment`, `upload_path_ok`, `judging_progress`, `challenge_is_public`, `challenge_accepts_ideas`. Storage bucket: `idea-files`.
+`delete_comment`, `upload_path_ok`, `judging_progress`, `challenge_is_public`, `challenge_accepts_ideas`, `get_public_program`. Storage bucket: `idea-files`.
 
 Applied changes are recorded in `supabase_migrations.schema_migrations` (the Supabase CLI's
 history table). How to make a change: `docs/DATABASE_CHANGES.md`.
@@ -53,7 +56,8 @@ These reuse and extend the tables above; nothing is renamed or removed.
 | 3 | `platform_admins` | For the platform super-admin role |
 | 3 | ✅ `notifications`, `activity_logs` | Applied 28 Nov 2026 |
 | 4 | ✅ wider `challenges.status` | Applied 1 Dec 2026 |
-| 4 | `innovation_programs`; `challenges.program_id`, `format`, `event_*` fields | Hackathon = challenge with a format |
+| 4 | ✅ `innovation_programs`; `challenges.program_id` | Applied 2 Dec 2026 |
+| 4 | `challenges.format`, `event_*` fields | Hackathon = challenge with a format |
 | 4 | `registrations`, `participant_profiles`, `teams`, `team_members`, `mentor_assignments`, `mentoring_sessions` | |
 | 5 | `ideas` gains `team_id`, `solution`, `category`, `links`, `status`, `updated_at`; `idea_files` | Submissions stay in `ideas` |
 | 5 | `judge_assignments`, `conflict_declarations`, `ai_evaluations`, `awards` | AI scores kept separate from human scores |
