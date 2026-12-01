@@ -24,6 +24,12 @@ describe("parsePublicChallenge", () => {
   });
 });
 
+it("reads the programme when there is one", () => {
+  expect(parsePublicChallenge({ ...good, program: { id: "p1", name: "Week" } })?.program).toEqual({ id: "p1", name: "Week" });
+  expect(parsePublicChallenge({ ...good, program: null })?.program).toBeNull();
+  expect(parsePublicChallenge(good)?.program).toBeNull();
+});
+
 it("reads the status, treating an answer without one as open for ideas", () => {
   expect(parsePublicChallenge({ ...good, status: "completed" })?.status).toBe("completed");
   expect(parsePublicChallenge(good)?.status).toBe("active");

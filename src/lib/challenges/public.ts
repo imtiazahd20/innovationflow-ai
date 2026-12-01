@@ -7,6 +7,12 @@ const publicChallengeSchema = z.object({
   title: z.string(),
   // Older answers had no status; they were always open for ideas.
   status: z.string().default("active"),
+  // The programme it belongs to, if any (older answers had no such field).
+  program: z
+    .object({ id: z.string(), name: z.string() })
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
   business_problem: z.string(),
   objectives: z.string(),
   target_participants: z.string(),
