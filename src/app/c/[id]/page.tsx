@@ -6,6 +6,7 @@ import { APP_NAME } from "@/lib/config";
 import { isChallengeId } from "@/lib/challenges/ids";
 import { parsePublicChallenge } from "@/lib/challenges/public";
 import { toStatus } from "@/lib/challenges/status";
+import { programPath } from "@/lib/programs/schema";
 import { isClosed } from "@/lib/ideas/schema";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -70,7 +71,17 @@ async function PublicChallenge({ params }: Props) {
   return (
     <>
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-black uppercase tracking-widest text-flow-red">Innovation challenge</p>
+        <p className="text-sm font-black uppercase tracking-widest text-flow-red">
+          Innovation challenge
+          {challenge.program ? (
+            <>
+              {" · "}
+              <Link href={programPath(challenge.program.id)} className="text-flow-blue normal-case tracking-normal hover:underline">
+                Part of {challenge.program.name}
+              </Link>
+            </>
+          ) : null}
+        </p>
         <h1 className="font-display text-4xl font-black uppercase tracking-tight text-flow-ink">{challenge.title}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <span className={`rounded-full border-2 border-flow-ink px-3 py-1 text-xs font-semibold ${stage.className}`}>
