@@ -5,11 +5,15 @@ export type OverviewChallenge = { id: string; title: string; status: string; dea
 
 export type Overview = {
   total: number;
-  published: number;
+  // Public page live (published, active or completed).
+  live: number;
+  // Open for ideas right now (active).
+  open: number;
   drafts: number;
+  archived: number;
   ideas: number;
   ideasByChallenge: Map<string, number>;
-  // The next deadline that hasn't passed yet among published challenges, if any.
+  // The next deadline that hasn't passed yet among challenges open for ideas, if any.
   nextDeadline: { id: string; title: string; deadline: string; daysLeft: number } | null;
 };
 
@@ -36,16 +40,19 @@ export function buildOverview(
     ideas += 1;
   }
 
-  const published = challenges.filter((c) => c.status === "published");
-  const upcoming = published
+  const count = (...statuses: string[]) => challenges.filter((c) => statuses.includes(c.status)).length;
+  const upcoming = challenges
+    .filter((c) => c.status === "active")
     .map((c) => ({ id: c.id, title: c.title, deadline: c.deadline, daysLeft: daysUntil(c.deadline, today) }))
     .filter((c) => c.daysLeft >= 0)
     .sort((a, b) => a.daysLeft - b.daysLeft || a.title.localeCompare(b.title));
 
   return {
     total: challenges.length,
-    published: published.length,
-    drafts: challenges.filter((c) => c.status === "draft").length,
+    live: count("published", "active", "completed"),
+    open: count("active"),
+    drafts: count("draft"),
+    archived: count("archived"),
     ideas,
     ideasByChallenge,
     nextDeadline: upcoming[0] ?? null,

@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { buildJudgingProgress, buildOverview, daysLeftLabel, daysUntil, progressLabel, progressPercent } from "./overview";
 
 const challenges = [
-  { id: "a", title: "Alpha", status: "published", deadline: "2026-11-30" },
+  { id: "a", title: "Alpha", status: "active", deadline: "2026-11-30" },
   { id: "b", title: "Beta", status: "draft", deadline: "2026-12-05" },
-  { id: "c", title: "Gamma", status: "published", deadline: "2026-11-20" },
-  { id: "d", title: "Delta", status: "published", deadline: "2026-12-31" },
+  { id: "c", title: "Gamma", status: "active", deadline: "2026-11-20" },
+  { id: "d", title: "Delta", status: "active", deadline: "2026-12-31" },
+  { id: "e", title: "Epsilon", status: "published", deadline: "2026-11-29" },
+  { id: "f", title: "Zeta", status: "completed", deadline: "2026-11-29" },
+  { id: "g", title: "Eta", status: "archived", deadline: "2026-11-29" },
 ];
 
 describe("daysUntil", () => {
@@ -20,9 +23,11 @@ describe("daysUntil", () => {
 describe("buildOverview", () => {
   it("counts challenges by status and ideas per challenge", () => {
     const o = buildOverview(challenges, ["a", "a", "c", "a", "d"], "2026-11-28");
-    expect(o.total).toBe(4);
-    expect(o.published).toBe(3);
+    expect(o.total).toBe(7);
+    expect(o.live).toBe(5);
+    expect(o.open).toBe(3);
     expect(o.drafts).toBe(1);
+    expect(o.archived).toBe(1);
     expect(o.ideas).toBe(5);
     expect(o.ideasByChallenge.get("a")).toBe(3);
     expect(o.ideasByChallenge.get("b")).toBeUndefined();
@@ -32,8 +37,8 @@ describe("buildOverview", () => {
     expect(buildOverview(challenges, ["zzz"], "2026-11-28").ideas).toBe(0);
   });
 
-  it("picks the soonest deadline of a published challenge that hasn't passed", () => {
-    // Gamma has passed, Beta is a draft, so Alpha (in 2 days) is next.
+  it("picks the soonest deadline of a challenge open for ideas that hasn't passed", () => {
+    // Gamma has passed; Beta, Epsilon, Zeta and Eta aren't open for ideas, so Alpha (in 2 days) is next.
     expect(buildOverview(challenges, [], "2026-11-28").nextDeadline).toEqual({
       id: "a",
       title: "Alpha",
@@ -42,7 +47,7 @@ describe("buildOverview", () => {
     });
   });
 
-  it("has no next deadline when every published deadline has passed", () => {
+  it("has no next deadline when every open deadline has passed", () => {
     expect(buildOverview(challenges, [], "2027-02-01").nextDeadline).toBeNull();
     expect(buildOverview([], [], "2026-11-28")).toMatchObject({ total: 0, ideas: 0, nextDeadline: null });
   });
