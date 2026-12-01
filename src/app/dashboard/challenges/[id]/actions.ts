@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isChallengeId } from "@/lib/challenges/ids";
-import { publishBlocker } from "@/lib/challenges/public";
+import { isChallengeStatus, isPublicStatus, statusChangeBlocker } from "@/lib/challenges/status";
 import type { ChallengeFormState } from "@/lib/challenges/types";
 import { createClient } from "@/lib/supabase/server";
 import { NOT_CONFIGURED_MESSAGE } from "@/lib/supabase/env";
@@ -96,12 +96,13 @@ export async function deleteChallenge(id: string): Promise<DeleteState> {
   redirect("/dashboard?deleted=1");
 }
 
-export type PublishState = { error?: string };
+export type StatusState = { error?: string };
 
-// Publishes (or takes back to draft) one of the signed-in person's challenges. Row Level
-// Security guarantees the update can only touch their own row.
-export async function setPublished(id: string, publish: boolean): Promise<PublishState> {
+// Moves a challenge to another status (draft, published, active, completed, archived). Row
+// Level Security only lets admins and organisers of its workspace change it.
+export async function setStatus(id: string, target: string): Promise<StatusState> {
   if (!isChallengeId(id)) return { error: NOT_FOUND_MESSAGE };
+  if (!isChallengeStatus(target)) return { error: "That isn't a status a challenge can have." };
 
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED_MESSAGE };
@@ -109,28 +110,28 @@ export async function setPublished(id: string, publish: boolean): Promise<Publis
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) redirect("/login");
 
-  if (publish) {
+  if (isPublicStatus(target)) {
     const { data: current, error: loadError } = await supabase
       .from("challenges")
       .select("brief")
       .eq("id", id)
       .maybeSingle();
     if (loadError) {
-      console.error("setPublished load failed", loadError.code);
+      console.error("setStatus load failed", loadError.code);
       return { error: "We couldn't check this challenge. Please try again in a moment." };
     }
     if (!current) return { error: NOT_FOUND_MESSAGE };
-    const blocker = publishBlocker(current.brief);
+    const blocker = statusChangeBlocker(target, current.brief);
     if (blocker) return { error: blocker };
   }
 
   const { data: updated, error } = await supabase
     .from("challenges")
-    .update({ status: publish ? "published" : "draft" })
+    .update({ status: target })
     .eq("id", id)
     .select("id");
   if (error) {
-    console.error("setPublished failed", error.code);
+    console.error("setStatus failed", error.code);
     return { error: "We couldn't change the status. Please try again in a moment." };
   }
   if (!updated || updated.length === 0) return { error: NOT_FOUND_MESSAGE };

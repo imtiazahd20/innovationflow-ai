@@ -9,13 +9,14 @@ import type { Challenge } from "@/lib/challenges/types";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { sharePath } from "@/lib/challenges/public";
-import { deleteChallenge, setPublished } from "./actions";
+import { STATUS_BADGE, STATUS_LABELS, acceptsIdeas, toStatus } from "@/lib/challenges/status";
+import { deleteChallenge, setStatus } from "./actions";
 import { DeleteButton } from "./delete-button";
 import { DiscussionBoard } from "@/components/discussion/board";
 import { parseDiscussion } from "@/lib/discussion/schema";
 import { deleteComment, postStaffComment } from "./discuss/actions";
 import { IdeaCards } from "./idea-cards";
-import { PublishPanel } from "./publish-panel";
+import { StatusPanel } from "./publish-panel";
 
 export const metadata = { title: `Challenge · ${APP_NAME}` };
 
@@ -71,7 +72,7 @@ async function ChallengeDetail({ params, searchParams }: Props) {
     );
   }
   // Not yours (or gone): show the public page, which shows the challenge only if it is
-  // published and otherwise says "not found". Strangers can't tell which case it was.
+  // public and otherwise says "not found". Strangers can't tell which case it was.
   if (!data) redirect(sharePath(id));
   const { brief, ...base } = data;
   const challenge = base as Challenge;
@@ -106,6 +107,7 @@ async function ChallengeDetail({ params, searchParams }: Props) {
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "localhost:3000";
   const proto = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const shareUrl = `${proto}://${host}${sharePath(challenge.id)}`;
+  const status = toStatus(challenge.status);
 
   return (
     <>
@@ -117,8 +119,8 @@ async function ChallengeDetail({ params, searchParams }: Props) {
 
       <header className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
-          <span className="rounded-full border-2 border-flow-ink bg-flow-yellow px-3 py-1 text-xs font-semibold capitalize text-flow-ink">
-            {challenge.status}
+          <span className={`rounded-full border-2 border-flow-ink px-3 py-1 text-xs font-semibold ${STATUS_BADGE[status]}`}>
+            {STATUS_LABELS[status]}
           </span>
           <span className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</span>
         </div>
@@ -212,9 +214,13 @@ async function ChallengeDetail({ params, searchParams }: Props) {
           </p>
         ) : ideas.length === 0 ? (
           <p className="text-sm text-zinc-800">
-            {challenge.status === "published"
-              ? "No ideas yet. Share the link above and they will appear here."
-              : "Publish the challenge and share its link to start receiving ideas."}
+            {acceptsIdeas(status)
+              ? "No ideas yet. Share the link below and they will appear here."
+              : status === "published"
+                ? "Ideas aren't open yet. Move the challenge to Active below when you're ready to receive them."
+                : status === "draft"
+                  ? "Publish the challenge, then open it for ideas, to start receiving them."
+                  : "No ideas were received."}
           </p>
         ) : discussion ? (
           <DiscussionBoard
@@ -229,12 +235,7 @@ async function ChallengeDetail({ params, searchParams }: Props) {
         )}
       </section>
 
-      <PublishPanel
-        key={challenge.status}
-        published={challenge.status === "published"}
-        shareUrl={shareUrl}
-        action={setPublished.bind(null, challenge.id)}
-      />
+      <StatusPanel key={status} status={status} shareUrl={shareUrl} action={setStatus.bind(null, challenge.id)} />
 
       <div className="flex flex-wrap items-start gap-3 border-t-4 border-flow-ink pt-6">
         <Link
