@@ -35,6 +35,7 @@ comments, validation shared between browser and server, security enforced in the
 | Draft the plan from a template | `src/lib/plan/draft.ts` |
 | Draft the plan with AI (Gemini); validated and corrected before it reaches the editor | `src/lib/plan/ai-draft.ts` — needs `GEMINI_API_KEY` on Vercel to appear live |
 | Publish / unpublish; read-only public page by link (no public listing) | `get_public_challenge()`, `src/app/c/[id]` |
+| Challenge lifecycle: draft, published (announced), active (open for ideas), completed, archived | migration `…challenge_statuses.sql`, `src/lib/challenges/status.ts` |
 | Public idea submission without an account (deadline, 500-idea cap, duplicate and bot checks) | `submit_idea()` |
 | Private discussion link per idea; threads between submitter, judges and owner; up to 3 attachments; auto-refresh | `idea_comments`, `src/components/discussion` |
 | Invite judges by email; judges see the challenge on their dashboard | `challenge_judges` |
@@ -48,7 +49,6 @@ comments, validation shared between browser and server, security enforced in the
 | Area | What exists | What is missing |
 |---|---|---|
 | AI Challenge Generator | AI writes brief, criteria, timeline | Title, eligibility, team structure, submission requirements, rubric detail, messages, success metrics; per-section regenerate |
-| Challenge lifecycle | `draft`, `published` | `active`, `completed`, `archived` |
 | Event timeline | Editable phases | Event formats, schedule page, countdown, FAQ, rules, announcements |
 | Submissions | Name, email, title, description; attachments only through comments | Solution, category, team, links, files, status, edit until deadline |
 | Judging | Owner invites judges; independent scores | Assignments, expertise, conflict-of-interest, completion status, private leaderboard, winners |

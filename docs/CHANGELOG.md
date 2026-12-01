@@ -2,6 +2,22 @@
 
 The in-app Roadmap tab shows the same entries (from `src/lib/roadmap.ts`).
 
+## 2026-12-01 — Challenge statuses (Phase 4)
+
+- Migration `20261201000000_challenge_statuses.sql` (rollback in `supabase/rollback/`): statuses
+  `draft`, `published`, `active`, `completed`, `archived`, with helpers `challenge_is_public()` and
+  `challenge_accepts_ideas()`. Published = public page, ideas not open yet (`submit_idea` answers
+  `not_open`); Active = ideas open until the deadline; Completed = public page, ideas closed,
+  discussion and judging continue; Archived = hidden like a draft.
+- Every previously published challenge became `active`, so it behaves exactly as before (owner's
+  decision). That relabelling is not written to the activity log.
+- `get_public_challenge` now returns the status; the activity log words each move ("Opened … for
+  ideas", "Marked … as completed", "Archived …").
+- App: Status panel on the challenge page (`publish-panel.tsx`, `setStatus` action), status badges,
+  public page states, an Archived section and "Live / open for ideas" numbers on the dashboard.
+- Test `supabase/tests/statuses_check.sql` (16 checks); `progress_check.sql` now opens its
+  challenge with `active`.
+
 ## 2026-11-30 — Judging progress and database change tracking (Phase 3 complete)
 
 - Migration `20261130000000_judging_progress.sql`: read-only function `judging_progress()` for
