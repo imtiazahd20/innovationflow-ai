@@ -12,6 +12,7 @@ import {
   type Progress,
   type ProgressRow,
 } from "@/lib/dashboard/overview";
+import { STATUS_BADGE, STATUS_LABELS, toStatus } from "@/lib/challenges/status";
 import { formatDate } from "@/lib/format";
 import { ROLE_LABELS, canManageChallenges, type Workspace } from "@/lib/orgs/roles";
 import { prepareWorkspaces } from "@/lib/orgs/server";
@@ -92,6 +93,35 @@ async function DashboardContent({
   const { data: judgeRows } = await supabase.rpc("my_judging_challenges");
   const judging = Array.isArray(judgeRows) ? (judgeRows as { id: string; title: string; deadline: string }[]) : [];
   const loadFailed = Boolean(loadError);
+  const current = challenges.filter((c) => c.status !== "archived");
+  const archived = challenges.filter((c) => c.status === "archived");
+  const challengeItem = (challenge: (typeof challenges)[number]) => (
+    <li key={challenge.id}>
+      <Link
+        href={`/dashboard/challenges/${challenge.id}`}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-flow-ink bg-white p-5 transition-colors hover:bg-flow-yellow/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flow-ink"
+      >
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-bold text-flow-ink">{challenge.title}</h3>
+          <p className="mt-1 text-sm text-zinc-800">
+            Deadline {formatDate(challenge.deadline)}
+            {!ideasError
+              ? ` · ${overview.ideasByChallenge.get(challenge.id) ?? 0} ${
+                  (overview.ideasByChallenge.get(challenge.id) ?? 0) === 1 ? "idea" : "ideas"
+                }`
+              : ""}
+            {progressLabel(progress?.byChallenge.get(challenge.id)) ? ` · ${progressLabel(progress?.byChallenge.get(challenge.id))}` : ""}
+            {managed.length > 1 && workspaceName.get(challenge.organization_id)
+              ? ` · ${workspaceName.get(challenge.organization_id)}`
+              : ""}
+          </p>
+        </div>
+        <span className={`rounded-full border-2 border-flow-ink px-3 py-1 text-xs font-semibold ${STATUS_BADGE[toStatus(challenge.status)]}`}>
+          {STATUS_LABELS[toStatus(challenge.status)]}
+        </span>
+      </Link>
+    </li>
+  );
   if (loadError) console.error("load challenges failed", loadError.code);
 
   return (
@@ -138,39 +168,19 @@ async function DashboardContent({
         <section aria-labelledby="challenges-heading" className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
             <h2 id="challenges-heading" className="font-display text-lg font-black uppercase text-flow-ink">
-              {challenges.length} {challenges.length === 1 ? "challenge" : "challenges"}
+              {current.length} {current.length === 1 ? "challenge" : "challenges"}
             </h2>
             {managed.length > 0 ? <NewChallengeLink /> : null}
           </div>
-          <ul className="flex flex-col gap-3">
-            {challenges.map((challenge) => (
-              <li key={challenge.id}>
-                <Link
-                  href={`/dashboard/challenges/${challenge.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-flow-ink bg-white p-5 transition-colors hover:bg-flow-yellow/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flow-ink"
-                >
-                  <div className="min-w-0">
-                    <h3 className="truncate text-base font-bold text-flow-ink">{challenge.title}</h3>
-                    <p className="mt-1 text-sm text-zinc-800">
-                      Deadline {formatDate(challenge.deadline)}
-                      {!ideasError
-                        ? ` · ${overview.ideasByChallenge.get(challenge.id) ?? 0} ${
-                            (overview.ideasByChallenge.get(challenge.id) ?? 0) === 1 ? "idea" : "ideas"
-                          }`
-                        : ""}
-                      {progressLabel(progress?.byChallenge.get(challenge.id)) ? ` · ${progressLabel(progress?.byChallenge.get(challenge.id))}` : ""}
-                      {managed.length > 1 && workspaceName.get(challenge.organization_id)
-                        ? ` · ${workspaceName.get(challenge.organization_id)}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="rounded-full border-2 border-flow-ink bg-flow-yellow px-3 py-1 text-xs font-semibold capitalize text-flow-ink">
-                    {challenge.status}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ul className="flex flex-col gap-3">{current.map(challengeItem)}</ul>
+          {archived.length > 0 ? (
+            <details className="flex flex-col gap-3">
+              <summary className="cursor-pointer text-sm font-black uppercase tracking-widest text-flow-ink">
+                Archived ({archived.length})
+              </summary>
+              <ul className="mt-3 flex flex-col gap-3 opacity-80">{archived.map(challengeItem)}</ul>
+            </details>
+          ) : null}
         </section>
       ) : null}
 
@@ -217,7 +227,11 @@ function OverviewStrip({
   const percent = judging ? progressPercent(judging) : null;
   const stats: { label: string; value: string; note?: string }[] = [
     { label: "Challenges", value: String(overview.total) },
-    { label: "Published", value: String(overview.published), note: `${overview.drafts} draft${overview.drafts === 1 ? "" : "s"}` },
+    {
+      label: "Live",
+      value: String(overview.live),
+      note: `${overview.open} open for ideas · ${overview.drafts} draft${overview.drafts === 1 ? "" : "s"}`,
+    },
     ...(ideasKnown ? [{ label: "Ideas received", value: String(overview.ideas) }] : []),
     ...(judging
       ? [
