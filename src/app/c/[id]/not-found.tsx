@@ -10,7 +10,7 @@ export default function PublicChallengeNotFound() {
         <RocketArt className="h-24 w-24" />
         <h1 className="font-display text-2xl font-black uppercase text-flow-ink">Challenge not found</h1>
         <p className="text-zinc-800">
-          This link doesn&apos;t lead to a published challenge. It may have been taken offline, or the
+          This link doesn&apos;t lead to a public challenge. It may have been taken offline, or the
           address may be wrong. Ask whoever sent it for a fresh link.
         </p>
         <Link

@@ -5,6 +5,7 @@ import { Dropdown } from "@/components/dropdown";
 import { APP_NAME } from "@/lib/config";
 import { isChallengeId } from "@/lib/challenges/ids";
 import { parsePublicChallenge } from "@/lib/challenges/public";
+import { toStatus } from "@/lib/challenges/status";
 import { isClosed } from "@/lib/ideas/schema";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ import { todayISO } from "@/lib/validation/challenge";
 import { submitIdea } from "./actions";
 import { IdeaForm } from "./idea-form";
 
-// Public, read-only page for a published challenge. No sign-in needed.
+// Public, read-only page for a published, active or completed challenge. No sign-in needed.
 // "noindex" asks search engines not to list it: it is shared by link, not advertised.
 export const metadata = {
   title: `Challenge · ${APP_NAME}`,
@@ -44,7 +45,7 @@ async function PublicChallenge({ params }: Props) {
     );
   }
 
-  // The database function only answers for published challenges, so a draft, a deleted
+  // The database function only answers for public challenges, so a draft, an archived or deleted
   // challenge and a made-up id all look the same: "not found".
   const { data, error } = await supabase.rpc("get_public_challenge", { p_id: id });
   if (error) {
@@ -57,13 +58,26 @@ async function PublicChallenge({ params }: Props) {
   }
   const challenge = parsePublicChallenge(data);
   if (!challenge) notFound();
+  const status = toStatus(challenge.status);
+  const closed = status === "completed" || isClosed(challenge.deadline, todayISO());
+  const stage =
+    status === "published"
+      ? { label: "Opening soon", className: "bg-flow-blue text-white" }
+      : closed
+        ? { label: status === "completed" ? "Finished" : "Closed", className: "bg-flow-pink text-flow-ink" }
+        : { label: "Open for ideas", className: "bg-flow-yellow text-flow-ink" };
 
   return (
     <>
       <header className="flex flex-col gap-3">
         <p className="text-sm font-black uppercase tracking-widest text-flow-red">Innovation challenge</p>
         <h1 className="font-display text-4xl font-black uppercase tracking-tight text-flow-ink">{challenge.title}</h1>
-        <p className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className={`rounded-full border-2 border-flow-ink px-3 py-1 text-xs font-semibold ${stage.className}`}>
+            {stage.label}
+          </span>
+          <span className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</span>
+        </div>
       </header>
 
       {/* Each part is a dropdown that starts closed, so visitors see only the titles and open
@@ -119,7 +133,15 @@ async function PublicChallenge({ params }: Props) {
         <h2 id="idea-heading" className="font-display text-xl font-black uppercase text-flow-ink">
           Share your idea
         </h2>
-        {isClosed(challenge.deadline, todayISO()) ? (
+        {status === "published" ? (
+          <p className="rounded-xl border-2 border-flow-ink bg-white p-5 text-flow-ink">
+            This challenge has been announced but isn&apos;t open for ideas yet. Come back to this page once it opens.
+          </p>
+        ) : status === "completed" ? (
+          <p className="rounded-xl border-2 border-flow-ink bg-white p-5 text-flow-ink">
+            This challenge has finished and is no longer taking ideas. Thank you to everyone who took part.
+          </p>
+        ) : closed ? (
           <p className="rounded-xl border-2 border-flow-ink bg-white p-5 text-flow-ink">
             Submissions for this challenge closed on {formatDate(challenge.deadline)}.
           </p>
