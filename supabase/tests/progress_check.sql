@@ -31,7 +31,7 @@ begin
   insert into public.judging_criteria (challenge_id, name, weight, position) values (chal, 'Effort', 40, 1) returning id into k2;
   insert into public.challenge_judges (challenge_id, email) values
     (chal, 'prog-test-j1@example.invalid'), (chal, 'prog-test-j2@example.invalid');
-  update public.challenges set status = 'published' where id = chal;
+  update public.challenges set status = 'active' where id = chal;
 
   -- Two ideas arrive from visitors.
   reset role;
