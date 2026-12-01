@@ -47,6 +47,7 @@ describe("submitStatusMessage", () => {
   it("has no message for ok and a clear one for each problem", () => {
     expect(submitStatusMessage("ok")).toBeNull();
     expect(submitStatusMessage("closed")).toMatch(/closed/);
+    expect(submitStatusMessage("not_open")).toMatch(/isn.t open for ideas yet/);
     expect(submitStatusMessage("not_found")).toMatch(/isn't accepting/);
     expect(submitStatusMessage("full")).toMatch(/limit/);
     expect(submitStatusMessage("duplicate")).toMatch(/already/);

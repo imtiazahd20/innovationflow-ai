@@ -98,6 +98,8 @@ export function submitStatusMessage(status: unknown): string | null {
       return null;
     case "closed":
       return "Submissions for this challenge have closed.";
+    case "not_open":
+      return "This challenge isn't open for ideas yet. Check back soon.";
     case "not_found":
       return "This challenge isn't accepting ideas. It may have been taken offline.";
     case "full":
