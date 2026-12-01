@@ -117,7 +117,12 @@ export const ROADMAP: RoadmapPhase[] = [
       { id: "sp-template", title: "Draft a plan from a template", status: "done" },
       { id: "sp-ai-draft", title: "Draft the plan with AI (Google Gemini, free tier)", status: "done" },
       { id: "sp-publish", title: "Publish a challenge with a shareable link", status: "done" },
-      { id: "sp-lifecycle", title: "Statuses: draft, published, active, completed, archived", status: "next" },
+      {
+        id: "sp-lifecycle",
+        title: "Statuses: draft, published, active, completed, archived",
+        detail: "Published announces the challenge; Active takes ideas; Completed closes them; Archived hides it.",
+        status: "done",
+      },
       { id: "sp-programs", title: "Innovation programmes that group several challenges", status: "next" },
       { id: "sp-formats", title: "Event formats: internal, external, hybrid, virtual, university, developer", status: "planned" },
       { id: "sp-ai-generator", title: "Full AI Challenge Generator: title, eligibility, rubric, metrics, messages", status: "planned" },
@@ -262,6 +267,16 @@ export const ROADMAP: RoadmapPhase[] = [
 
 // Newest first.
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-12-01",
+    title: "Challenge statuses",
+    changes: [
+      "Challenges now move through Draft, Published (announced), Active (open for ideas), Completed and Archived.",
+      "The challenge page has a Status panel with a one-line explanation of each move; the public page says whether ideas are open.",
+      "Archived challenges are filed in their own section at the bottom of the dashboard.",
+      "Challenges that were published before keep taking ideas: they are now Active.",
+    ],
+  },
   {
     date: "2026-11-30",
     title: "Judging progress and database change tracking",
