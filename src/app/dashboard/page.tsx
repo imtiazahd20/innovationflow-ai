@@ -74,7 +74,7 @@ async function DashboardContent({
   // an admin or organiser.
   const { data: rows, error: loadError } = await supabase
     .from("challenges")
-    .select("id, title, deadline, status, organization_id")
+    .select("id, title, deadline, status, organization_id, program_id")
     .order("created_at", { ascending: false });
   const challenges = rows ?? [];
   // Which challenge each idea belongs to (again limited by the database rules), for the counts.
@@ -93,6 +93,11 @@ async function DashboardContent({
   const { data: judgeRows } = await supabase.rpc("my_judging_challenges");
   const judging = Array.isArray(judgeRows) ? (judgeRows as { id: string; title: string; deadline: string }[]) : [];
   const loadFailed = Boolean(loadError);
+  // Programme names for the cards (only programmes this person manages come back).
+  const { data: programRows } = challenges.some((c) => c.program_id)
+    ? await supabase.from("innovation_programs").select("id, name")
+    : { data: [] };
+  const programName = new Map((programRows ?? []).map((p) => [p.id, p.name]));
   const current = challenges.filter((c) => c.status !== "archived");
   const archived = challenges.filter((c) => c.status === "archived");
   const challengeItem = (challenge: (typeof challenges)[number]) => (
@@ -111,6 +116,7 @@ async function DashboardContent({
                 }`
               : ""}
             {progressLabel(progress?.byChallenge.get(challenge.id)) ? ` · ${progressLabel(progress?.byChallenge.get(challenge.id))}` : ""}
+            {challenge.program_id && programName.get(challenge.program_id) ? ` · ${programName.get(challenge.program_id)}` : ""}
             {managed.length > 1 && workspaceName.get(challenge.organization_id)
               ? ` · ${workspaceName.get(challenge.organization_id)}`
               : ""}
