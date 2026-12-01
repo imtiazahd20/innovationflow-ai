@@ -59,7 +59,7 @@ async function ChallengeDetail({ params, searchParams }: Props) {
   // as an id that doesn't exist: "not found".
   const { data, error } = await supabase
     .from("challenges")
-    .select("id, title, business_problem, objectives, target_participants, deadline, status, created_at, updated_at, brief")
+    .select("id, title, business_problem, objectives, target_participants, deadline, status, created_at, updated_at, brief, program_id")
     .eq("id", id)
     .maybeSingle();
 
@@ -74,8 +74,12 @@ async function ChallengeDetail({ params, searchParams }: Props) {
   // Not yours (or gone): show the public page, which shows the challenge only if it is
   // public and otherwise says "not found". Strangers can't tell which case it was.
   if (!data) redirect(sharePath(id));
-  const { brief, ...base } = data;
+  const { brief, program_id: programId, ...base } = data;
   const challenge = base as Challenge;
+  // The programme it belongs to, if any (same workspace, so the same people can read it).
+  const { data: program } = programId
+    ? await supabase.from("innovation_programs").select("id, name").eq("id", programId).maybeSingle()
+    : { data: null };
 
   // Plan rows are optional: a challenge starts with none. A load problem here shouldn't
   // hide the challenge itself, so we fall back to showing "not set yet".
@@ -118,11 +122,16 @@ async function ChallengeDetail({ params, searchParams }: Props) {
       ) : null}
 
       <header className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className={`rounded-full border-2 border-flow-ink px-3 py-1 text-xs font-semibold ${STATUS_BADGE[status]}`}>
             {STATUS_LABELS[status]}
           </span>
           <span className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</span>
+          {program ? (
+            <Link href={`/dashboard/programs/${program.id}`} className="text-sm font-medium text-flow-blue hover:underline">
+              Part of {program.name}
+            </Link>
+          ) : null}
         </div>
         <h1 className="font-display text-3xl font-black uppercase tracking-tight text-flow-ink">{challenge.title}</h1>
       </header>
