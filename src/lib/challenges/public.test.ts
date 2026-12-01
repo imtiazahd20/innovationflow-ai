@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePublicChallenge, publishBlocker, sharePath } from "./public";
+import { parsePublicChallenge, sharePath } from "./public";
 
 const good = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -24,12 +24,9 @@ describe("parsePublicChallenge", () => {
   });
 });
 
-describe("publishBlocker", () => {
-  it("requires a non-blank brief", () => {
-    expect(publishBlocker(null)).toMatch(/brief/i);
-    expect(publishBlocker("   ")).toMatch(/brief/i);
-    expect(publishBlocker("Hello")).toBeNull();
-  });
+it("reads the status, treating an answer without one as open for ideas", () => {
+  expect(parsePublicChallenge({ ...good, status: "completed" })?.status).toBe("completed");
+  expect(parsePublicChallenge(good)?.status).toBe("active");
 });
 
 it("builds the share path", () => {

@@ -5,6 +5,8 @@ import { z } from "zod";
 const publicChallengeSchema = z.object({
   id: z.string(),
   title: z.string(),
+  // Older answers had no status; they were always open for ideas.
+  status: z.string().default("active"),
   business_problem: z.string(),
   objectives: z.string(),
   target_participants: z.string(),
@@ -29,11 +31,6 @@ export type PublicChallenge = z.infer<typeof publicChallengeSchema>;
 export function parsePublicChallenge(value: unknown): PublicChallenge | null {
   const result = publicChallengeSchema.safeParse(value);
   return result.success ? result.data : null;
-}
-
-// A challenge can only be published once it has a brief people can read.
-export function publishBlocker(brief: string | null | undefined): string | null {
-  return brief && brief.trim() !== "" ? null : "Write the brief first (Create plan), then publish.";
 }
 
 export function sharePath(id: string): string {
