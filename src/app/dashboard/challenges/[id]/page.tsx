@@ -9,6 +9,7 @@ import type { Challenge } from "@/lib/challenges/types";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { sharePath } from "@/lib/challenges/public";
+import { formatSummary } from "@/lib/challenges/format";
 import { STATUS_BADGE, STATUS_LABELS, acceptsIdeas, toStatus } from "@/lib/challenges/status";
 import { deleteChallenge, setStatus } from "./actions";
 import { DeleteButton } from "./delete-button";
@@ -59,7 +60,7 @@ async function ChallengeDetail({ params, searchParams }: Props) {
   // as an id that doesn't exist: "not found".
   const { data, error } = await supabase
     .from("challenges")
-    .select("id, title, business_problem, objectives, target_participants, deadline, status, created_at, updated_at, brief, program_id")
+    .select("id, title, business_problem, objectives, target_participants, deadline, status, created_at, updated_at, brief, program_id, audience, delivery, venue, online_link")
     .eq("id", id)
     .maybeSingle();
 
@@ -74,7 +75,8 @@ async function ChallengeDetail({ params, searchParams }: Props) {
   // Not yours (or gone): show the public page, which shows the challenge only if it is
   // public and otherwise says "not found". Strangers can't tell which case it was.
   if (!data) redirect(sharePath(id));
-  const { brief, program_id: programId, ...base } = data;
+  const { brief, program_id: programId, audience, delivery, venue, online_link: onlineLink, ...base } = data;
+  const format = formatSummary(audience, delivery);
   const challenge = base as Challenge;
   // The programme it belongs to, if any (same workspace, so the same people can read it).
   const { data: program } = programId
@@ -127,6 +129,13 @@ async function ChallengeDetail({ params, searchParams }: Props) {
             {STATUS_LABELS[status]}
           </span>
           <span className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</span>
+          {format ? (
+            <span className="rounded-full border-2 border-flow-ink bg-white px-3 py-1 text-xs font-semibold text-flow-ink">{format}</span>
+          ) : (
+            <Link href={`/dashboard/challenges/${challenge.id}/edit`} className="text-sm font-medium text-flow-blue hover:underline">
+              Set the format
+            </Link>
+          )}
           {program ? (
             <Link href={`/dashboard/programs/${program.id}`} className="text-sm font-medium text-flow-blue hover:underline">
               Part of {program.name}
@@ -134,6 +143,20 @@ async function ChallengeDetail({ params, searchParams }: Props) {
           ) : null}
         </div>
         <h1 className="font-display text-3xl font-black uppercase tracking-tight text-flow-ink">{challenge.title}</h1>
+        {venue || onlineLink ? (
+          <p className="text-sm text-zinc-800 break-words">
+            {venue ? <>Venue: {venue}</> : null}
+            {venue && onlineLink ? " · " : null}
+            {onlineLink ? (
+              <>
+                Online:{" "}
+                <a href={onlineLink} target="_blank" rel="noopener noreferrer nofollow" className="text-flow-blue underline break-all">
+                  {onlineLink}
+                </a>
+              </>
+            ) : null}
+          </p>
+        ) : null}
       </header>
 
       {/* The details start closed so the page stays short; click a title to read or edit it. */}

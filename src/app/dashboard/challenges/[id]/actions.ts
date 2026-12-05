@@ -7,15 +7,8 @@ import { isChallengeStatus, isPublicStatus, statusChangeBlocker } from "@/lib/ch
 import type { ChallengeFormState } from "@/lib/challenges/types";
 import { createClient } from "@/lib/supabase/server";
 import { NOT_CONFIGURED_MESSAGE } from "@/lib/supabase/env";
-import { parseChallengeForm, type ChallengeField } from "@/lib/validation/challenge";
+import { CHALLENGE_FIELDS as FIELDS, parseChallengeForm, type ChallengeField } from "@/lib/validation/challenge";
 
-const FIELDS: ChallengeField[] = [
-  "title",
-  "business_problem",
-  "objectives",
-  "target_participants",
-  "deadline",
-];
 
 function typedValues(formData: FormData): ChallengeFormState["values"] {
   const values: Partial<Record<ChallengeField, string>> = {};
