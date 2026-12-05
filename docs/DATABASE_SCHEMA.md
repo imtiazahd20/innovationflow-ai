@@ -27,7 +27,7 @@ erDiagram
 | `organizations` | A workspace (name) | Members read; admins rename |
 | `organization_members` | One row per person per role (admin, organiser, judge, mentor, participant, project_owner), with their email | Members read; changed only via `accept_org_invites()` and `remove_org_member()` |
 | `organization_invites` | Waiting invitations (email + role) | Admins only |
-| `challenges` | One innovation challenge in a workspace (`organization_id`); `owner_id` records who created it; `status` is `draft`, `published`, `active`, `completed` or `archived` | Admins and organisers of the workspace; public reads via `get_public_challenge()` while published, active or completed |
+| `challenges` | One innovation challenge in a workspace (`organization_id`); `owner_id` records who created it; `status` is `draft`, `published`, `active`, `completed` or `archived`; optional format: `audience`, `delivery`, `venue`, `online_link` | Admins and organisers of the workspace; public reads via `get_public_challenge()` while published, active or completed |
 | `judging_criteria` | Weighted criteria (weights total 100) | Admins and organisers |
 | `timeline_phases` | Dated phases | Admins and organisers |
 | `ideas` | Submissions (name, email, title, description, private `thread_token`) | Admins and organisers read/delete; visitors insert only via `submit_idea()` |
@@ -57,7 +57,7 @@ These reuse and extend the tables above; nothing is renamed or removed.
 | 3 | ✅ `notifications`, `activity_logs` | Applied 28 Nov 2026 |
 | 4 | ✅ wider `challenges.status` | Applied 1 Dec 2026 |
 | 4 | ✅ `innovation_programs`; `challenges.program_id` | Applied 2 Dec 2026 |
-| 4 | `challenges.format`, `event_*` fields | Hackathon = challenge with a format |
+| 4 | ✅ `challenges.audience`, `delivery`, `venue`, `online_link` | Applied 5 Dec 2026 |
 | 4 | `registrations`, `participant_profiles`, `teams`, `team_members`, `mentor_assignments`, `mentoring_sessions` | |
 | 5 | `ideas` gains `team_id`, `solution`, `category`, `links`, `status`, `updated_at`; `idea_files` | Submissions stay in `ideas` |
 | 5 | `judge_assignments`, `conflict_declarations`, `ai_evaluations`, `awards` | AI scores kept separate from human scores |

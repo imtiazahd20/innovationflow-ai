@@ -2,6 +2,18 @@
 
 The in-app Roadmap tab shows the same entries (from `src/lib/roadmap.ts`).
 
+## 2026-12-05 — Event formats (Phase 4)
+
+- Migration `20261205000000_event_formats.sql` (rollback in `supabase/rollback/`): optional
+  `challenges.audience` (internal, external, university, developer), `delivery` (in_person,
+  virtual, hybrid), `venue` (≤200 characters) and `online_link` (https only, ≤500). Two choices
+  instead of one list of six, by the owner's decision. `get_public_challenge()` returns them.
+- Challenge form: a Format section. Picking an audience fills an empty "Target participants"
+  with a suggestion and shows a tip; venue and link appear only for the locations that use them
+  (`src/lib/challenges/format.ts`). Format shown on the challenge page and public page; older
+  challenges show "Set the format".
+- Test `supabase/tests/formats_check.sql` (8 checks). No existing data changed.
+
 ## 2026-12-02 — Innovation programmes (Phase 4)
 
 - Migration `20261202000000_innovation_programs.sql` (rollback in `supabase/rollback/`): table

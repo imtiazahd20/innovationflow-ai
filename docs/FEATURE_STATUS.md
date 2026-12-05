@@ -37,6 +37,7 @@ comments, validation shared between browser and server, security enforced in the
 | Publish / unpublish; read-only public page by link (no public listing) | `get_public_challenge()`, `src/app/c/[id]` |
 | Challenge lifecycle: draft, published (announced), active (open for ideas), completed, archived | migration `…challenge_statuses.sql`, `src/lib/challenges/status.ts` |
 | Innovation programmes grouping challenges, with a public page | `src/app/dashboard/programs`, `src/app/p/[id]` |
+| Event format: audience (internal, external, university, developer) and location (in person, virtual, hybrid) with venue and link | `src/lib/challenges/format.ts` |
 | Public idea submission without an account (deadline, 500-idea cap, duplicate and bot checks) | `submit_idea()` |
 | Private discussion link per idea; threads between submitter, judges and owner; up to 3 attachments; auto-refresh | `idea_comments`, `src/components/discussion` |
 | Invite judges by email; judges see the challenge on their dashboard | `challenge_judges` |
