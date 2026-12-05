@@ -5,6 +5,7 @@ import { Dropdown } from "@/components/dropdown";
 import { APP_NAME } from "@/lib/config";
 import { isChallengeId } from "@/lib/challenges/ids";
 import { parsePublicChallenge } from "@/lib/challenges/public";
+import { formatSummary } from "@/lib/challenges/format";
 import { toStatus } from "@/lib/challenges/status";
 import { programPath } from "@/lib/programs/schema";
 import { isClosed } from "@/lib/ideas/schema";
@@ -88,7 +89,32 @@ async function PublicChallenge({ params }: Props) {
             {stage.label}
           </span>
           <span className="text-sm text-zinc-800">Deadline {formatDate(challenge.deadline)}</span>
+          {formatSummary(challenge.audience, challenge.delivery) ? (
+            <span className="rounded-full border-2 border-flow-ink bg-white px-3 py-1 text-xs font-semibold text-flow-ink">
+              {formatSummary(challenge.audience, challenge.delivery)}
+            </span>
+          ) : null}
         </div>
+        {challenge.venue || challenge.online_link ? (
+          <dl className="flex flex-col gap-1 text-sm text-flow-ink">
+            {challenge.venue ? (
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold">Venue:</dt>
+                <dd>{challenge.venue}</dd>
+              </div>
+            ) : null}
+            {challenge.online_link ? (
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold">Join online:</dt>
+                <dd className="min-w-0 break-all">
+                  <a href={challenge.online_link} target="_blank" rel="noopener noreferrer nofollow" className="text-flow-blue underline">
+                    {challenge.online_link}
+                  </a>
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
       </header>
 
       {/* Each part is a dropdown that starts closed, so visitors see only the titles and open
