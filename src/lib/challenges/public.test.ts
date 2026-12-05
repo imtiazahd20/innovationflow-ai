@@ -24,6 +24,12 @@ describe("parsePublicChallenge", () => {
   });
 });
 
+it("reads the event format, or none", () => {
+  const f = parsePublicChallenge({ ...good, audience: "developer", delivery: "virtual", venue: null, online_link: "https://x.example" });
+  expect(f).toMatchObject({ audience: "developer", delivery: "virtual", venue: null, online_link: "https://x.example" });
+  expect(parsePublicChallenge(good)).toMatchObject({ audience: null, delivery: null, venue: null, online_link: null });
+});
+
 it("reads the programme when there is one", () => {
   expect(parsePublicChallenge({ ...good, program: { id: "p1", name: "Week" } })?.program).toEqual({ id: "p1", name: "Week" });
   expect(parsePublicChallenge({ ...good, program: null })?.program).toBeNull();
