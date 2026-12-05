@@ -13,12 +13,18 @@ const valid = {
   objectives: "Reduce delays by 20%",
   target_participants: "Operations staff",
   deadline: "2026-12-01",
+  audience: "internal",
+  delivery: "in_person",
+  venue: "Head office, 3rd floor",
+  online_link: "",
 };
+// What a valid form becomes once checked: an empty link means "none".
+const validOut = { ...valid, online_link: null };
 
 describe("parseChallengeForm", () => {
   it("accepts a complete, valid challenge and trims whitespace", () => {
     const result = parseChallengeForm(form({ ...valid, title: "  Cut delivery delays  " }), TODAY);
-    expect(result).toEqual({ ok: true, value: valid });
+    expect(result).toEqual({ ok: true, value: validOut });
   });
 
   it("accepts a deadline of today", () => {
@@ -30,7 +36,7 @@ describe("parseChallengeForm", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(Object.keys(result.errors).sort()).toEqual(
-        ["business_problem", "deadline", "objectives", "target_participants", "title"],
+        ["audience", "business_problem", "deadline", "delivery", "objectives", "target_participants", "title"],
       );
       expect(result.errors.title).toMatch(/enter a title/i);
       expect(result.errors.deadline).toMatch(/pick a deadline/i);
@@ -77,6 +83,47 @@ describe("parseChallengeForm", () => {
     const result = parseChallengeForm(form({ ...valid, owner_id: "someone-else" }), TODAY);
     expect(result.ok).toBe(true);
     if (result.ok) expect(Object.keys(result.value)).not.toContain("owner_id");
+  });
+});
+
+describe("event format", () => {
+  it("refuses unknown audiences and locations", () => {
+    const r = parseChallengeForm(form({ ...valid, audience: "everyone", delivery: "moon" }), TODAY);
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.audience).toMatch(/who the challenge is for/);
+      expect(r.errors.delivery).toMatch(/where it happens/);
+    }
+  });
+
+  it("needs a full https:// address for the online link", () => {
+    for (const bad of ["zoom.us/j/123", "http://example.com/call", "javascript:alert(1)"]) {
+      const r = parseChallengeForm(form({ ...valid, delivery: "virtual", online_link: bad }), TODAY);
+      expect(r.ok, bad).toBe(false);
+      if (!r.ok) expect(r.errors.online_link).toMatch(/https:\/\//);
+    }
+    const ok = parseChallengeForm(form({ ...valid, delivery: "virtual", online_link: "https://meet.example.com/abc" }), TODAY);
+    expect(ok.ok).toBe(true);
+  });
+
+  it("keeps only what fits the location", () => {
+    const virtual = parseChallengeForm(
+      form({ ...valid, delivery: "virtual", venue: "Old venue", online_link: "https://meet.example.com/abc" }),
+      TODAY,
+    );
+    expect(virtual.ok && virtual.value.venue).toBeNull();
+    expect(virtual.ok && virtual.value.online_link).toBe("https://meet.example.com/abc");
+
+    const inPerson = parseChallengeForm(form({ ...valid, online_link: "https://meet.example.com/abc" }), TODAY);
+    expect(inPerson.ok && inPerson.value.online_link).toBeNull();
+
+    const hybrid = parseChallengeForm(form({ ...valid, delivery: "hybrid", online_link: "https://meet.example.com/abc" }), TODAY);
+    expect(hybrid.ok && hybrid.value).toMatchObject({ venue: "Head office, 3rd floor", online_link: "https://meet.example.com/abc" });
+  });
+
+  it("limits the venue length", () => {
+    const r = parseChallengeForm(form({ ...valid, venue: "x".repeat(201) }), TODAY);
+    expect(r.ok).toBe(false);
   });
 });
 
