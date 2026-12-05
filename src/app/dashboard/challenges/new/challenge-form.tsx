@@ -1,9 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import type { ChallengeFormAction, ChallengeFormState } from "@/lib/challenges/types";
+import {
+  AUDIENCES,
+  AUDIENCE_DEFAULTS,
+  AUDIENCE_LABELS,
+  DELIVERY_HINTS,
+  DELIVERY_LABELS,
+  DELIVERY_MODES,
+  isAudience,
+  isDeliveryMode,
+  needsLink,
+  needsVenue,
+} from "@/lib/challenges/format";
 import { LIMITS, type ChallengeField } from "@/lib/validation/challenge";
 
 const inputClass =
@@ -86,6 +98,19 @@ export function ChallengeForm({
   const objectivesHint = "What should a good solution achieve?";
   const participantsHint = "Who should take part? For example, a team, a department or customers.";
 
+  // Format: the audience suggests participants; the location decides which details to ask for.
+  const [audience, setAudience] = useState(values.audience ?? "");
+  const [delivery, setDelivery] = useState(values.delivery ?? "");
+  const participantsRef = useRef<HTMLInputElement>(null);
+  function pickAudience(next: string) {
+    setAudience(next);
+    const field = participantsRef.current;
+    if (field && field.value.trim() === "" && isAudience(next)) field.value = AUDIENCE_DEFAULTS[next].participants;
+  }
+  const audienceTip = isAudience(audience) ? AUDIENCE_DEFAULTS[audience].tip : "Who the challenge is for.";
+  const deliveryHint = isDeliveryMode(delivery) ? DELIVERY_HINTS[delivery] : "Where it happens.";
+  const linkHint = "A full web address starting with https://";
+
   return (
     <form action={action} noValidate className="flex flex-col gap-6 rounded-2xl border-4 border-flow-ink bg-white p-6 shadow-[6px_6px_0_0_#0d0d0d]">
       {workspaces && workspaces.length > 1 ? (
@@ -152,6 +177,83 @@ export function ChallengeForm({
         />
       </FieldShell>
 
+      <fieldset className="flex flex-col gap-4 rounded-xl border-2 border-flow-ink p-4">
+        <legend className="px-1 text-sm font-black uppercase text-flow-ink">Format</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FieldShell id="audience" label="Who it's for" hint={audienceTip} error={errors.audience}>
+            <select
+              id="audience"
+              name="audience"
+              value={audience}
+              onChange={(e) => pickAudience(e.target.value)}
+              aria-invalid={errors.audience ? true : undefined}
+              aria-describedby={describedBy("audience", errors.audience, audienceTip)}
+              className={inputClass}
+            >
+              <option value="" disabled>
+                Choose…
+              </option>
+              {AUDIENCES.map((a) => (
+                <option key={a} value={a}>
+                  {AUDIENCE_LABELS[a]}
+                </option>
+              ))}
+            </select>
+          </FieldShell>
+          <FieldShell id="delivery" label="Where it happens" hint={deliveryHint} error={errors.delivery}>
+            <select
+              id="delivery"
+              name="delivery"
+              value={delivery}
+              onChange={(e) => setDelivery(e.target.value)}
+              aria-invalid={errors.delivery ? true : undefined}
+              aria-describedby={describedBy("delivery", errors.delivery, deliveryHint)}
+              className={inputClass}
+            >
+              <option value="" disabled>
+                Choose…
+              </option>
+              {DELIVERY_MODES.map((d) => (
+                <option key={d} value={d}>
+                  {DELIVERY_LABELS[d]}
+                </option>
+              ))}
+            </select>
+          </FieldShell>
+        </div>
+        {isDeliveryMode(delivery) && needsVenue(delivery) ? (
+          <FieldShell id="venue" label="Venue (optional)" error={errors.venue}>
+            <input
+              id="venue"
+              name="venue"
+              type="text"
+              maxLength={LIMITS.venue.max}
+              defaultValue={values.venue}
+              placeholder="For example: Head office, 3rd floor"
+              aria-invalid={errors.venue ? true : undefined}
+              aria-describedby={describedBy("venue", errors.venue)}
+              className={inputClass}
+            />
+          </FieldShell>
+        ) : null}
+        {isDeliveryMode(delivery) && needsLink(delivery) ? (
+          <FieldShell id="online_link" label="Online link (optional)" hint={linkHint} error={errors.online_link}>
+            <input
+              id="online_link"
+              name="online_link"
+              type="url"
+              inputMode="url"
+              maxLength={LIMITS.onlineLink.max}
+              defaultValue={values.online_link}
+              placeholder="https://"
+              aria-invalid={errors.online_link ? true : undefined}
+              aria-describedby={describedBy("online_link", errors.online_link, linkHint)}
+              className={inputClass}
+            />
+          </FieldShell>
+        ) : null}
+      </fieldset>
+
       <FieldShell
         id="target_participants"
         label="Target participants"
@@ -159,6 +261,7 @@ export function ChallengeForm({
         error={errors.target_participants}
       >
         <input
+          ref={participantsRef}
           id="target_participants"
           name="target_participants"
           type="text"

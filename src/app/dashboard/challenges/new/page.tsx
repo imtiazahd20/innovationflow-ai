@@ -60,6 +60,7 @@ async function FormGate() {
 
   return (
     <ChallengeForm
+      initialValues={{ audience: "internal", delivery: "in_person" }}
       action={createChallenge}
       minDate={todayISO()}
       workspaces={workspaces.map((w) => ({ id: w.id, name: w.name }))}
