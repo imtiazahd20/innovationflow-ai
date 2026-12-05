@@ -51,7 +51,7 @@ async function EditForm({ params }: Props) {
 
   const { data, error } = await supabase
     .from("challenges")
-    .select("title, business_problem, objectives, target_participants, deadline")
+    .select("title, business_problem, objectives, target_participants, deadline, audience, delivery, venue, online_link")
     .eq("id", id)
     .maybeSingle();
 
@@ -69,7 +69,8 @@ async function EditForm({ params }: Props) {
     <ChallengeForm
       key={JSON.stringify(data)} // fresh form whenever the saved data changes (see plan page)
       action={updateChallenge.bind(null, id)}
-      initialValues={data}
+      // Older challenges have no format yet (null): the form asks for one.
+      initialValues={Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v ?? ""]))}
       submitLabel="Save changes"
       busyLabel="Saving…"
       cancelHref={`/dashboard/challenges/${id}`}
