@@ -71,6 +71,43 @@ export function PlanEditor({
     applyDraft(draftPlan(basics, today, formatDate));
   }
 
+  // Regenerates one part with AI and leaves the other two exactly as they are.
+  const [regenerating, setRegenerating] = useState<"brief" | "criteria" | "phases" | null>(null);
+  const PART_LABEL = { brief: "brief", criteria: "judging criteria", phases: "timeline" } as const;
+  function regenerate(part: "brief" | "criteria" | "phases") {
+    if (!aiDraft || aiPending || regenerating) return;
+    setAiMessage(null);
+    setRegenerating(part);
+    startAi(async () => {
+      try {
+        const result = await aiDraft();
+        if (!result.ok) {
+          setAiMessage({ kind: "error", text: result.error });
+          return;
+        }
+        if (part === "brief") setBrief(result.plan.brief);
+        if (part === "criteria") setCriteria(result.plan.criteria.map((c) => ({ ...c, weight: String(c.weight) })));
+        if (part === "phases") setPhases(result.plan.phases);
+        setAiMessage({ kind: "note", text: `New ${PART_LABEL[part]} ready. The rest is unchanged. Save when happy.` });
+      } catch {
+        setAiMessage({ kind: "error", text: "The AI service didn't respond. Please try again in a moment." });
+      } finally {
+        setRegenerating(null);
+      }
+    });
+  }
+  const regenButton = (part: "brief" | "criteria" | "phases") =>
+    aiDraft ? (
+      <button
+        type="button"
+        onClick={() => regenerate(part)}
+        disabled={aiPending}
+        className="rounded-lg border-2 border-flow-ink bg-white px-3 py-1 text-xs font-black uppercase text-flow-ink hover:bg-flow-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flow-ink disabled:cursor-wait disabled:opacity-60"
+      >
+        {regenerating === part ? "Writing…" : "↻ Regenerate with AI"}
+      </button>
+    ) : null;
+
   function fillAiDraft() {
     if (!aiDraft) return;
     if (hasContent && !window.confirm("Replace what is on this page with an AI draft?")) return;
@@ -125,7 +162,7 @@ export function PlanEditor({
               aria-busy={aiPending}
               className="rounded-lg border-2 border-flow-ink bg-flow-ink px-3 py-1.5 text-sm font-bold text-white hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flow-ink disabled:cursor-wait disabled:opacity-70"
             >
-              {aiPending ? "Writing your draft… (up to a minute)" : "✦ Draft with AI"}
+              {aiPending && !regenerating ? "Writing your draft… (up to a minute)" : "✦ Draft with AI"}
             </button>
           )}
           <button type="button" onClick={fillDraft} disabled={aiPending} className={`${smallButton} disabled:opacity-60`}>
@@ -147,15 +184,18 @@ export function PlanEditor({
         {aiDraft && (
           <p className="text-xs text-flow-ink/80">
             AI drafts use Google Gemini&apos;s free service, which may use what&apos;s sent to improve
-            Google&apos;s products. Only this challenge&apos;s title, problem, objectives, participants and deadline are sent.
+            Google&apos;s products. Only this challenge&apos;s title, problem, objectives, participants, deadline and format are sent.
           </p>
         )}
       </section>
 
       <section className="flex flex-col gap-2">
-        <label htmlFor="brief" className="font-display text-lg font-black uppercase text-flow-ink">
-          Challenge brief
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="brief" className="font-display text-lg font-black uppercase text-flow-ink">
+            Challenge brief
+          </label>
+          {regenButton("brief")}
+        </div>
         <p className="text-sm text-zinc-700">What participants will read. Plain text; blank lines separate paragraphs.</p>
         <textarea
           id="brief"
@@ -169,9 +209,12 @@ export function PlanEditor({
 
       <section className="flex flex-col gap-4" aria-labelledby="criteria-heading">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="criteria-heading" className="font-display text-lg font-black uppercase text-flow-ink">
-            Judging criteria
-          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id="criteria-heading" className="font-display text-lg font-black uppercase text-flow-ink">
+              Judging criteria
+            </h2>
+            {regenButton("criteria")}
+          </div>
           <p role="status" className={`text-sm font-medium ${criteria.length === 0 || total === 100 ? "text-zinc-800" : "text-red-700"}`}>
             {criteria.length === 0 ? "No criteria yet" : `Weights add up to ${total} of 100`}
           </p>
@@ -232,9 +275,12 @@ export function PlanEditor({
       </section>
 
       <section className="flex flex-col gap-4" aria-labelledby="timeline-heading">
-        <h2 id="timeline-heading" className="font-display text-lg font-black uppercase text-flow-ink">
-          Timeline
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="timeline-heading" className="font-display text-lg font-black uppercase text-flow-ink">
+            Timeline
+          </h2>
+          {regenButton("phases")}
+        </div>
         {phases.map((p, i) => (
           <fieldset key={i} className="flex flex-col gap-3 rounded-xl border-2 border-flow-ink bg-white p-4">
             <legend className="px-1 text-sm font-medium text-zinc-700">Phase {i + 1}</legend>

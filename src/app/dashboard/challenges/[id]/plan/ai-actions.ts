@@ -40,7 +40,7 @@ export async function draftPlanWithAi(id: string): Promise<AiDraftResult> {
 
   const { data: challenge, error } = await supabase
     .from("challenges")
-    .select("title, business_problem, objectives, target_participants, deadline")
+    .select("title, business_problem, objectives, target_participants, deadline, audience, delivery")
     .eq("id", id)
     .maybeSingle();
   if (error) {
