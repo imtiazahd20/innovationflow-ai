@@ -52,6 +52,7 @@ const AI_ERRORS: Record<GeminiError, string> = {
   blocked: "The AI couldn't write this. Try rewording the challenge, or write it yourself.",
   "bad-response": "The AI sent back something we couldn't use. Please try again.",
   unavailable: "The AI service didn't respond. Please try again in a moment.",
+  "bad-key": "The AI key isn't working (Google rejected it). The site owner needs to renew it in Google AI Studio and update it on Vercel.",
 };
 
 // Asks Gemini for the whole kit (plus three title ideas). Nothing is saved here: the editor
