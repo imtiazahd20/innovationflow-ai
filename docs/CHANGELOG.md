@@ -2,6 +2,21 @@
 
 The in-app Roadmap tab shows the same entries (from `src/lib/roadmap.ts`).
 
+## 2026-12-14 — Full AI Challenge Generator (Phase 4)
+
+- Migration `20261214000000_challenge_kit.sql` (rollback in `supabase/rollback/`): optional
+  `eligibility`, `team_structure`, `submission_requirements` (shown publicly via
+  `get_public_challenge()`), `success_metrics`, `announcement_launch`, `announcement_reminder`,
+  `announcement_results` (organiser only). Test `supabase/tests/kit_check.sql` (7 checks).
+- New Kit tab (`/dashboard/challenges/[id]/kit`, `src/lib/kit/schema.ts`): AI drafts the whole kit
+  and three title ideas, or regenerates one section; "Use this title" renames the challenge;
+  announcements have a Copy button that fills in the public link. AI output is trimmed and
+  length-checked in code and saved only when the organiser presses Save.
+- Plan editor: "Regenerate with AI" for the brief, criteria and timeline separately; criteria are
+  written as a rubric; the event format is sent to the AI.
+- Earlier the same week: sign-in page redesign; browser tab icon (`src/app/icon.svg`,
+  `favicon.ico`, `apple-icon.png`).
+
 ## 2026-12-05 — Event formats (Phase 4)
 
 - Migration `20261205000000_event_formats.sql` (rollback in `supabase/rollback/`): optional
