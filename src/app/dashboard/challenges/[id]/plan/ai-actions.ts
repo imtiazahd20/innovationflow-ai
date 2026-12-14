@@ -18,6 +18,7 @@ const ERRORS: Record<GeminiError, string> = {
   blocked: "The AI couldn't write a draft for this challenge. Try rewording it, or use \"Draft from template\".",
   "bad-response": "The AI sent back something we couldn't use. Please try again.",
   unavailable: "The AI service didn't respond. Please try again in a moment.",
+  "bad-key": "The AI key isn't working (Google rejected it). The site owner needs to renew it in Google AI Studio and update it on Vercel.",
 };
 
 const PART_NAMES = { brief: "brief", criteria: "judging criteria", phases: "timeline" } as const;
