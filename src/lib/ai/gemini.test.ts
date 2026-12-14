@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BACKUP_MODEL, DEFAULT_MODEL, extractText, generateJson } from "./gemini";
+import { BACKUP_MODEL, DEFAULT_MODEL, describeError, extractText, generateJson } from "./gemini";
 
 const request = { system: "sys", prompt: "hello", schema: { type: "object" } };
 
@@ -102,5 +102,31 @@ describe("generateJson", () => {
   it("reports an empty or blocked answer", async () => {
     mockFetch(json({ candidates: [], promptFeedback: { blockReason: "SAFETY" } }));
     expect(await generateJson(request)).toEqual({ ok: false, error: "blocked" });
+  });
+});
+
+describe("describeError", () => {
+  it("spots a rejected API key from Google's error details", () => {
+    const r = describeError({
+      error: {
+        code: 400,
+        status: "INVALID_ARGUMENT",
+        message: "API key expired. Please renew the API key.",
+        details: [{ reason: "API_KEY_INVALID" }],
+      },
+    });
+    expect(r).toEqual({ status: "INVALID_ARGUMENT", message: "API key expired. Please renew the API key.", keyProblem: true });
+  });
+
+  it("keeps other errors as they are, with a short one-line message", () => {
+    const r = describeError({ error: { status: "INVALID_ARGUMENT", message: `Bad schema\n${"x".repeat(500)}` } });
+    expect(r.keyProblem).toBe(false);
+    expect(r.message.length).toBe(200);
+    expect(r.message).not.toContain("\n");
+  });
+
+  it("copes with a missing or odd body", () => {
+    expect(describeError(null)).toEqual({ status: "", message: "", keyProblem: false });
+    expect(describeError({ error: "nope" })).toEqual({ status: "", message: "", keyProblem: false });
   });
 });

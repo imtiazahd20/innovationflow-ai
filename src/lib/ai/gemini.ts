@@ -20,7 +20,8 @@ export type GeminiError =
   | "quota" // free limit reached (HTTP 429)
   | "blocked" // Gemini refused to answer, or the answer was empty
   | "bad-response" // the answer wasn't valid JSON
-  | "unavailable"; // network problem, timeout, or Gemini error
+  | "unavailable" // network problem, timeout, or Gemini error
+  | "bad-key"; // Google rejected the API key (invalid, expired or restricted)
 
 export type GeminiResult = { ok: true; data: unknown; model: string } | { ok: false; error: GeminiError };
 
@@ -78,8 +79,10 @@ async function callModel(model: string, key: string, request: Request): Promise<
   if (response.status === 429) return { ok: false, error: "quota" };
   // 503 = "model experiencing high demand": reported as unavailable so the backup model is tried.
   if (!response.ok) {
-    // Log only the status: the body can echo the prompt back.
-    console.error("gemini error status", model, response.status);
+    const reason = await errorReason(response);
+    // Log Google's short error code and reason only, never the request or the full body.
+    console.error("gemini error status", model, response.status, reason.status, reason.message);
+    if (reason.keyProblem) return { ok: false, error: "bad-key" };
     return { ok: false, error: "unavailable" };
   }
 
@@ -97,6 +100,30 @@ async function callModel(model: string, key: string, request: Request): Promise<
   } catch {
     return { ok: false, error: "bad-response" };
   }
+}
+
+// Google's error replies look like { error: { code, status, message, details: [{ reason }] } }.
+// Returns the short status, a clipped one-line message, and whether the key itself is the problem.
+export async function errorReason(response: Response): Promise<{ status: string; message: string; keyProblem: boolean }> {
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Not JSON: nothing more to learn.
+  }
+  return describeError(body);
+}
+
+export function describeError(body: unknown): { status: string; message: string; keyProblem: boolean } {
+  const error = (body as { error?: { status?: unknown; message?: unknown; details?: unknown } })?.error;
+  const status = typeof error?.status === "string" ? error.status : "";
+  const message = typeof error?.message === "string" ? error.message.replace(/\s+/g, " ").slice(0, 200) : "";
+  const reasons = Array.isArray(error?.details)
+    ? error.details.map((d) => (typeof (d as { reason?: unknown })?.reason === "string" ? (d as { reason: string }).reason : ""))
+    : [];
+  const keyProblem =
+    reasons.some((r) => /API_KEY/.test(r)) || /api key (not valid|expired|is invalid)|API_KEY_INVALID/i.test(message);
+  return { status, message, keyProblem };
 }
 
 // Pulls the answer text out of Gemini's reply: candidates[0].content.parts[*].text.
