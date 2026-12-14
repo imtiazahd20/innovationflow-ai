@@ -134,6 +134,18 @@ async function PublicChallenge({ params }: Props) {
           </dl>
         </Dropdown>
 
+        {challenge.eligibility || challenge.team_structure || challenge.submission_requirements ? (
+          <Dropdown title="How to take part">
+            <dl className="flex flex-col gap-6">
+              {challenge.eligibility ? <Detail label="Eligibility" value={challenge.eligibility} /> : null}
+              {challenge.team_structure ? <Detail label="Teams" value={challenge.team_structure} /> : null}
+              {challenge.submission_requirements ? (
+                <Detail label="What to submit" value={challenge.submission_requirements} />
+              ) : null}
+            </dl>
+          </Dropdown>
+        ) : null}
+
         {challenge.criteria.length > 0 ? (
           <Dropdown title="How entries are judged">
             <ul className="flex flex-col gap-2">
