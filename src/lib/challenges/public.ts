@@ -12,6 +12,10 @@ const publicChallengeSchema = z.object({
   delivery: z.string().nullable().optional().transform((v) => v ?? null),
   venue: z.string().nullable().optional().transform((v) => v ?? null),
   online_link: z.string().nullable().optional().transform((v) => v ?? null),
+  // Participant-facing parts of the challenge kit (organiser-only parts are never sent).
+  eligibility: z.string().nullable().optional().transform((v) => v ?? null),
+  team_structure: z.string().nullable().optional().transform((v) => v ?? null),
+  submission_requirements: z.string().nullable().optional().transform((v) => v ?? null),
   // The programme it belongs to, if any (older answers had no such field).
   program: z
     .object({ id: z.string(), name: z.string() })

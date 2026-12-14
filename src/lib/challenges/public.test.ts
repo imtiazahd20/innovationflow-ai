@@ -30,6 +30,12 @@ it("reads the event format, or none", () => {
   expect(parsePublicChallenge(good)).toMatchObject({ audience: null, delivery: null, venue: null, online_link: null });
 });
 
+it("reads the participant parts of the kit, or none", () => {
+  const k = parsePublicChallenge({ ...good, eligibility: "All staff", team_structure: null, submission_requirements: "- A summary" });
+  expect(k).toMatchObject({ eligibility: "All staff", team_structure: null, submission_requirements: "- A summary" });
+  expect(parsePublicChallenge(good)).toMatchObject({ eligibility: null, team_structure: null, submission_requirements: null });
+});
+
 it("reads the programme when there is one", () => {
   expect(parsePublicChallenge({ ...good, program: { id: "p1", name: "Week" } })?.program).toEqual({ id: "p1", name: "Week" });
   expect(parsePublicChallenge({ ...good, program: null })?.program).toBeNull();
