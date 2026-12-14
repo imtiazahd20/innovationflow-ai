@@ -1,13 +1,18 @@
 import Link from "next/link";
 
-type Tab = "overview" | "edit" | "discuss" | "judging";
+type Tab = "overview" | "edit" | "kit" | "discuss" | "judging";
 
 // The row of links shown at the top of every challenge page, so you can hop between them.
-// Judges (who don't own the challenge) don't get the Edit tab.
+// Judges (who don't manage the challenge) don't get the Edit and Kit tabs.
 export function ChallengeTabs({ id, current, canEdit }: { id: string; current: Tab; canEdit: boolean }) {
   const tabs: { key: Tab; label: string; href: string }[] = [
     { key: "overview", label: "Overview", href: `/dashboard/challenges/${id}` },
-    ...(canEdit ? [{ key: "edit" as const, label: "Edit", href: `/dashboard/challenges/${id}/edit` }] : []),
+    ...(canEdit
+      ? [
+          { key: "edit" as const, label: "Edit", href: `/dashboard/challenges/${id}/edit` },
+          { key: "kit" as const, label: "Kit", href: `/dashboard/challenges/${id}/kit` },
+        ]
+      : []),
     { key: "discuss", label: "Discussion", href: `/dashboard/challenges/${id}/discuss` },
     { key: "judging", label: "Judging & ranking", href: `/dashboard/challenges/${id}/judging` },
   ];
