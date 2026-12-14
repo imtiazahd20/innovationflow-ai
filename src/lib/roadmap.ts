@@ -135,8 +135,13 @@ export const ROADMAP: RoadmapPhase[] = [
         detail: "Two choices: who it's for (internal, external, university, developer) and where (in person, virtual, hybrid), with venue and online link.",
         status: "done",
       },
-      { id: "sp-ai-generator", title: "Full AI Challenge Generator: title, eligibility, rubric, metrics, messages", status: "next" },
-      { id: "sp-event-page", title: "Event page: schedule, countdown, FAQ, rules, resources, announcements", status: "planned" },
+      {
+        id: "sp-ai-generator",
+        title: "Full AI Challenge Generator: title, eligibility, rubric, metrics, messages",
+        detail: "Challenge kit tab (title ideas, eligibility, teams, what to submit, success measures, three announcements) and per-section regenerate; rubric-style criteria.",
+        status: "done",
+      },
+      { id: "sp-event-page", title: "Event page: schedule, countdown, FAQ, rules, resources, announcements", status: "next" },
       { id: "sp-registration", title: "Registration with approval, profiles and skills", status: "planned" },
       { id: "sp-teams", title: "Teams: create, invite, accept, manage", status: "planned" },
       { id: "sp-ai-teams", title: "AI team matching by complementary skills", status: "planned" },
@@ -277,6 +282,17 @@ export const ROADMAP: RoadmapPhase[] = [
 
 // Newest first.
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-12-14",
+    title: "Full AI Challenge Generator",
+    changes: [
+      "New Kit tab on each challenge: who can take part, teams, what to submit, how you'll measure success, and launch, reminder and results announcements.",
+      "AI drafts the whole kit plus three title ideas, or regenerates one part at a time; nothing is saved until you check it.",
+      "The plan's brief, criteria and timeline can each be regenerated on their own; criteria now read like a judging rubric.",
+      "Eligibility, teams and what to submit appear on the public page; success measures and announcements stay private.",
+      "The browser tab shows the InnovationFlow AI lightbulb, and the sign-in page has a livelier design.",
+    ],
+  },
   {
     date: "2026-12-05",
     title: "Event formats",
