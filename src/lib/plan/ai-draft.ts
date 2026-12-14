@@ -6,6 +6,7 @@
 // are kept between today and the deadline here, in code, so a bad answer can never
 // produce a plan the editor or the database would reject.
 
+import { AUDIENCE_SHORT, DELIVERY_SHORT, isAudience, isDeliveryMode } from "@/lib/challenges/format";
 import { DEFAULT_CRITERIA, draftBrief, draftPhases, type ChallengeBasics } from "./draft";
 import { PLAN_LIMITS, parsePlan, type CriterionInput, type PhaseInput, type PlanInput } from "./schema";
 
@@ -40,7 +41,11 @@ export const AI_PLAN_SCHEMA = {
         type: "object",
         properties: {
           name: { type: "string", description: "Short name, 1 to 4 words." },
-          description: { type: "string", description: "One sentence telling judges what to look for." },
+          description: {
+            type: "string",
+            description:
+              "A short rubric for judges, one or two sentences: what they should look for, and what separates a strong entry (high score) from a weak one (low score).",
+          },
           weight: { type: "integer", minimum: 5, maximum: 50 },
         },
         required: ["name", "description", "weight"],
@@ -71,8 +76,15 @@ function clip(value: string): string {
   return text.length > MAX_FIELD_CHARS ? `${text.slice(0, MAX_FIELD_CHARS)}…` : text;
 }
 
-export function buildPlanPrompt(c: ChallengeBasics, today: string, deadlineLabel: string): string {
+// The event format, when set, helps the AI pitch the brief and timeline right.
+export type PlanPromptInput = ChallengeBasics & { audience?: string | null; delivery?: string | null };
+
+export function buildPlanPrompt(c: PlanPromptInput, today: string, deadlineLabel: string): string {
   const start = today < c.deadline ? today : c.deadline;
+  const format = [
+    isAudience(c.audience) ? `Audience: ${AUDIENCE_SHORT[c.audience]}` : null,
+    isDeliveryMode(c.delivery) ? `Location: ${DELIVERY_SHORT[c.delivery]}` : null,
+  ].filter((x): x is string => x !== null);
   return [
     "Draft the plan for this innovation challenge.",
     "",
@@ -82,6 +94,7 @@ export function buildPlanPrompt(c: ChallengeBasics, today: string, deadlineLabel
     `Objectives: ${clip(c.objectives)}`,
     `Who should take part: ${clip(c.target_participants)}`,
     `Submission deadline: ${c.deadline} (${deadlineLabel})`,
+    ...format,
     `</challenge>`,
     "",
     `Today is ${today}. Every timeline date must be between ${start} and ${c.deadline}, inclusive.`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceWeights, buildPlanPrompt, normalizeAiPlan } from "./ai-draft";
+import { AI_PLAN_SCHEMA, balanceWeights, buildPlanPrompt, normalizeAiPlan } from "./ai-draft";
 import { DEFAULT_CRITERIA } from "./draft";
 import { parsePlan } from "./schema";
 
@@ -127,5 +127,19 @@ describe("normalizeAiPlan", () => {
   it("copes with an answer that isn't an object at all", () => {
     expect(normalizeAiPlan(null, basics, today, fmt).fromTemplate).toHaveLength(3);
     expect(normalizeAiPlan("text", basics, today, fmt).fromTemplate).toHaveLength(3);
+  });
+});
+
+describe("plan prompt with the event format", () => {
+  it("adds the audience and location when set, and nothing when not", () => {
+    const withFormat = buildPlanPrompt({ ...basics, audience: "university", delivery: "virtual" }, "2026-12-14", "31 Jan 2027");
+    expect(withFormat).toContain("Audience: University");
+    expect(withFormat).toContain("Location: Virtual");
+    const without = buildPlanPrompt(basics, "2026-12-14", "31 Jan 2027");
+    expect(without).not.toContain("Audience:");
+  });
+
+  it("asks for rubric-style criteria", () => {
+    expect(JSON.stringify(AI_PLAN_SCHEMA)).toMatch(/strong entry/);
   });
 });
