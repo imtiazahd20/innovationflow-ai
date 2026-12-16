@@ -1,17 +1,57 @@
-# InnovationFlow AI
+# 💡 InnovationFlow AI
 
-A web app that helps organizations plan innovation challenges, evaluate submissions,
-and track winning ideas through to execution.
+**An AI-powered platform for running innovation challenges and hackathons, from the first brief to the winning idea.**
 
-Three connected modules, built one at a time:
+### [▶ Try the live demo](https://innovationflow-ai.vercel.app) · [See the roadmap](https://innovationflow-ai.vercel.app/roadmap)
 
-1. **Innovation Sprint Planner** (live, being extended)
-2. AI Judge & Submission Copilot (human judging live; AI coming)
-3. Innovation-to-Impact Tracker (planned)
+![InnovationFlow AI home page](docs/screenshots/home.jpg)
+
+## What it does
+
+Companies run innovation challenges to collect ideas from employees, customers or hackathon teams.
+Planning one, judging the entries and following up usually happens across spreadsheets and emails.
+InnovationFlow AI puts the whole flow in one place, with AI doing the heavy drafting.
+
+| | |
+|---|---|
+| **🤖 AI Challenge Generator** | Google Gemini drafts the brief, judging rubric, timeline, eligibility, team rules, submission requirements, success metrics and ready-to-send announcements. Regenerate any section on its own; nothing is saved until you approve it. |
+| **🔄 Challenge lifecycle** | Draft → announced → open for ideas → judging → completed → archived, with public challenge pages and idea submission. |
+| **⚖️ Judging & ranking** | Invite judges by email, score ideas against weighted criteria, see a combined ranking and discuss entries. |
+| **🗂️ Programmes & formats** | Group challenges into programmes; set the audience (internal, external, university, developer) and format (in person, virtual or hybrid). |
+| **🔔 Team features** | Workspaces, members and roles, notifications and an activity log. |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/ai-kit.jpg" alt="AI challenge kit generator"></td>
+<td><img src="docs/screenshots/judging.jpg" alt="Judging and ranking"></td>
+</tr>
+<tr>
+<td align="center"><b>AI writes the challenge kit</b></td>
+<td align="center"><b>Judges score, the app ranks</b></td>
+</tr>
+</table>
+
+## How it was built
+
+Built by [Imtiaz Ahmed](https://github.com/imtiazahd20), a B2B sales and go-to-market professional,
+by **pair-programming with Claude (AI)**. I set the product direction, the roadmap and the priorities;
+Claude and I wrote, reviewed and tested the code together, one small phase at a time.
+
+What "built properly" means here:
+
+- **Security first:** row-level security on every database table, so people only ever see their own workspace's data
+- **Safe database changes:** 14 versioned migrations, rollback scripts and 8 SQL security test suites
+- **Tested:** 200+ automated tests, type checks and linting before every release
+- **AI with guardrails:** AI answers are checked in code (weights add up to 100, dates stay valid) and fall back to templates if unusable
+- **Zero running cost:** Vercel, Supabase and Gemini free tiers only
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (auth + Postgres) · Claude API (server-side only) · Vitest
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS · Supabase (auth + Postgres) · Google Gemini (free tier, server-side only) · Vitest · Vercel
+
+---
+
+## For developers
 
 ## Run it on your computer
 
