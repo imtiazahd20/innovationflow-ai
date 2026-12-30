@@ -42,12 +42,24 @@ export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
 }
 
-export async function generateJson(request: Request): Promise<GeminiResult> {
+// Which models a workspace's "AI model" setting allows, in the order they are tried.
+//   auto   the main model, falling back to the light one when it's busy (the default)
+//   main   only the main model
+//   light  only the light model (faster, more generous free limits)
+export type ModelChoice = "auto" | "main" | "light";
+
+export function modelsFor(choice: ModelChoice = "auto"): string[] {
+  const preferred = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  if (choice === "light") return [BACKUP_MODEL];
+  if (choice === "main") return [preferred];
+  return preferred === BACKUP_MODEL ? [preferred] : [preferred, BACKUP_MODEL];
+}
+
+export async function generateJson(request: Request, choice: ModelChoice = "auto"): Promise<GeminiResult> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return { ok: false, error: "not-configured" };
 
-  const preferred = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
-  const models = preferred === BACKUP_MODEL ? [preferred] : [preferred, BACKUP_MODEL];
+  const models = modelsFor(choice);
 
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   let last: GeminiResult = { ok: false, error: "unavailable" };
