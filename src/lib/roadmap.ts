@@ -99,6 +99,12 @@ export const ROADMAP: RoadmapPhase[] = [
         status: "done",
       },
       {
+        id: "core-audit-log",
+        title: "Audit log page",
+        detail: "Every recorded action in a table (when, who, what, details), filtered by type, with pages and CSV export. Admins and organisers only.",
+        status: "done",
+      },
+      {
         id: "core-migrations",
         title: "Database changes tracked with the free Supabase CLI",
         detail: "Every applied change is recorded in the CLI's history table; see docs/DATABASE_CHANGES.md.",
@@ -282,6 +288,16 @@ export const ROADMAP: RoadmapPhase[] = [
 
 // Newest first.
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    date: "2026-12-31",
+    title: "Audit log",
+    changes: [
+      "New Audit log page in the menu: every recorded action in a workspace, newest first, with when, who, what and details.",
+      "Filter by challenges, ideas, members, invitations or programmes, page through older entries, and export to CSV.",
+      "Only admins and organisers can open it, and entries are written by the database, so nobody can edit or remove them.",
+      "AI drafting is more patient when Google's free models are busy: a quicker switch to the backup model and one retry.",
+    ],
+  },
   {
     date: "2026-12-14",
     title: "Full AI Challenge Generator",

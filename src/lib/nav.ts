@@ -20,6 +20,7 @@ export const APP_NAV: NavGroup[] = [
       { label: "Programmes", href: "/dashboard/programs" },
       { label: "Members & roles", href: "/dashboard/workspace", match: ["/dashboard/workspace", "/dashboard/organizations"] },
       { label: "Notifications", href: "/dashboard/notifications" },
+      { label: "Audit log", href: "/dashboard/audit" },
     ],
   },
   {
