@@ -2,8 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { prepareWorkspaces } from "@/lib/orgs/server";
 import { createClient } from "@/lib/supabase/server";
 
-// "Members & roles" in the navigation: opens the signed-in person's workspace. People in
-// several workspaces land on the first (by name) and can switch from the dashboard.
+// Old "Members & roles" address: opens Governance → Team & roles for the person's first workspace.
 export async function GET(request: NextRequest) {
   const to = (path: string) => NextResponse.redirect(new URL(path, request.url));
 
@@ -14,5 +13,5 @@ export async function GET(request: NextRequest) {
 
   const workspaces = await prepareWorkspaces(supabase, data.user.id);
   const first = workspaces?.[0];
-  return to(first ? `/dashboard/organizations/${first.id}` : "/dashboard");
+  return to(first ? `/dashboard/governance/team?org=${first.id}` : "/dashboard/governance/team");
 }
