@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { generateJson, type GeminiError } from "@/lib/ai/gemini";
+import { GOVERNANCE_AI_ERRORS, governedGenerate, type GovernedError } from "@/lib/ai/governed";
 import { isChallengeId } from "@/lib/challenges/ids";
 import { formatDate } from "@/lib/format";
 import { KIT_SCHEMA, KIT_SYSTEM_PROMPT, buildKitPrompt, normalizeKit, parseKitForm, type KitDraft, type KitField } from "@/lib/kit/schema";
@@ -46,7 +46,8 @@ export async function saveKit(id: string, _prev: KitState, formData: FormData): 
 
 export type KitAiResult = { ok: true; draft: KitDraft } | { ok: false; error: string };
 
-const AI_ERRORS: Record<GeminiError, string> = {
+const AI_ERRORS: Record<GovernedError, string> = {
+  ...GOVERNANCE_AI_ERRORS,
   "not-configured": "AI drafting isn't switched on yet. You can still write the kit yourself.",
   quota: "The free AI allowance is used up for now. Try again in a minute.",
   blocked: "The AI couldn't write this. Try rewording the challenge, or write it yourself.",
@@ -62,12 +63,12 @@ export async function draftKitWithAi(id: string): Promise<KitAiResult> {
   if (!s.ok) return { ok: false, error: s.error };
   const { data: c, error } = await s.supabase
     .from("challenges")
-    .select("title, business_problem, objectives, target_participants, deadline, audience, delivery, venue, brief")
+    .select("organization_id, title, business_problem, objectives, target_participants, deadline, audience, delivery, venue, brief")
     .eq("id", id)
     .maybeSingle();
   if (error || !c) return { ok: false, error: error ? "We couldn't load this challenge. Please try again." : GONE };
 
-  const result = await generateJson({
+  const result = await governedGenerate(s.supabase, c.organization_id, "kit", {
     system: KIT_SYSTEM_PROMPT,
     prompt: buildKitPrompt(c, todayISO(), formatDate(c.deadline)),
     schema: KIT_SCHEMA as unknown as Record<string, unknown>,
