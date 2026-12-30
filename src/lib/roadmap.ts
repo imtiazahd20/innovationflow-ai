@@ -101,7 +101,19 @@ export const ROADMAP: RoadmapPhase[] = [
       {
         id: "core-audit-log",
         title: "Audit log page",
-        detail: "Every recorded action in a table (when, who, what, details), filtered by type, with pages and CSV export. Admins and organisers only.",
+        detail: "Governance → Audit log: every recorded action (when, who, what, details), sign-ins and setting changes included, filtered by type, with pages and CSV export. Admins and organisers only.",
+        status: "done",
+      },
+      {
+        id: "core-governance-team",
+        title: "Governance: Team & roles",
+        detail: "One table of everyone in the workspace: add or remove roles, pause and resume access, remove people, invite and cancel invitations. Paused people are locked out by the database.",
+        status: "done",
+      },
+      {
+        id: "core-governance-controls",
+        title: "Governance: workspace controls",
+        detail: "Switches for public challenge pages, new ideas and participant comments, enforced by the database.",
         status: "done",
       },
       {
@@ -198,7 +210,18 @@ export const ROADMAP: RoadmapPhase[] = [
     items: [
       { id: "ai-gemini", title: "Server-side Gemini client with structured, validated answers", status: "done" },
       { id: "ai-providers", title: "Swap or add AI providers without rewriting features", status: "planned" },
-      { id: "ai-usage", title: "AI usage log and daily limits per organisation", status: "planned" },
+      {
+        id: "ai-usage",
+        title: "AI usage log and daily limits per organisation",
+        detail: "Governance → Usage & cost: requests per day, by feature, person and model, with a daily limit per workspace. Cost stays $0 on the free tier.",
+        status: "done",
+      },
+      {
+        id: "ai-settings",
+        title: "AI settings per workspace",
+        detail: "Governance → AI settings: switch AI on or off, choose the model (automatic, main or light), and see exactly what the AI may see.",
+        status: "done",
+      },
       { id: "ai-eval-log", title: "Keep a record of every AI evaluation and recommendation", status: "planned" },
       { id: "ai-reports", title: "AI executive report generator", status: "planned" },
       {
@@ -290,11 +313,13 @@ export const ROADMAP: RoadmapPhase[] = [
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-31",
-    title: "Audit log",
+    title: "Governance",
     changes: [
-      "New Audit log page in the menu: every recorded action in a workspace, newest first, with when, who, what and details.",
-      "Filter by challenges, ideas, members, invitations or programmes, page through older entries, and export to CSV.",
-      "Only admins and organisers can open it, and entries are written by the database, so nobody can edit or remove them.",
+      "New Governance section in the menu, with five tabs: Controls, Team & roles, AI settings, Usage & cost and Audit log.",
+      "Team & roles: one table of everyone, with roles to add or remove, pause and resume access, remove people and manage invitations. Paused people are locked out by the database.",
+      "Controls: switch public pages, new ideas and participant comments on or off for the whole workspace.",
+      "AI settings: turn AI on or off, choose the model and set a daily limit. Usage & cost shows requests per day, by feature, person and model.",
+      "Audit log: every recorded action, now including sign-ins and setting changes, filtered by type, with CSV export. Entries are written by the database, so nobody can edit or remove them.",
       "AI drafting is more patient when Google's free models are busy: a quicker switch to the backup model and one retry.",
     ],
   },

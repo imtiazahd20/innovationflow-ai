@@ -19,6 +19,8 @@ export const AUDIT_CATEGORIES: AuditCategory[] = [
   { id: "members", label: "Members", prefixes: ["member."] },
   { id: "invites", label: "Invitations", prefixes: ["invite."] },
   { id: "programmes", label: "Programmes", prefixes: ["program."] },
+  { id: "settings", label: "Settings", prefixes: ["settings."] },
+  { id: "sign-ins", label: "Sign-ins", prefixes: ["auth."] },
 ];
 
 export type AuditEntry = {
