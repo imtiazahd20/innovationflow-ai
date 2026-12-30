@@ -88,9 +88,23 @@ describe("generateJson", () => {
     expect(await generateJson(request)).toEqual({ ok: false, error: "quota" });
   });
 
-  it("reports a network failure as unavailable", async () => {
-    mockFetch(new Error("offline"), new Error("offline"));
+  it("reports a network failure as unavailable after one retry round", async () => {
+    const fetch = mockFetch(new Error("offline"), new Error("offline"), new Error("offline"), new Error("offline"));
     expect(await generateJson(request)).toEqual({ ok: false, error: "unavailable" });
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it("retries both models once when both are overloaded (503), after a short pause", async () => {
+    const busy = () => json({ error: { message: "high demand" } }, 503);
+    const fetch = mockFetch(busy(), busy(), json(reply('{"ok":2}')));
+    expect(await generateJson(request)).toEqual({ ok: true, data: { ok: 2 }, model: DEFAULT_MODEL });
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not retry a second round when the quota is used up", async () => {
+    const fetch = mockFetch(json({}, 429), json({}, 429));
+    expect(await generateJson(request)).toEqual({ ok: false, error: "quota" });
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("does not retry when the answer is malformed", async () => {

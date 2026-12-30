@@ -12,8 +12,15 @@ const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 export const DEFAULT_MODEL = "gemini-3.6-flash";
 export const BACKUP_MODEL = "gemini-3.5-flash-lite";
 
-// A full plan draft took about 27 seconds on the free tier when tested, so allow a minute.
-const TIMEOUT_MS = 55_000;
+// A full plan draft took about 27 seconds on the free tier when tested. The main model gets
+// up to 35 seconds; if it hangs, the backup model gets the rest of a 75-second budget, so a
+// slow day costs the user one wait instead of two.
+const PRIMARY_TIMEOUT_MS = 35_000;
+const TOTAL_BUDGET_MS = 75_000;
+// Free models often return 503 ("high demand") for a few seconds at a time. When both models
+// fail that way, wait briefly and try them once more.
+export const RETRY_PAUSE_MS = 1_500;
+const MIN_ATTEMPT_MS = 8_000;
 
 export type GeminiError =
   | "not-configured" // no API key set
@@ -42,17 +49,29 @@ export async function generateJson(request: Request): Promise<GeminiResult> {
   const preferred = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   const models = preferred === BACKUP_MODEL ? [preferred] : [preferred, BACKUP_MODEL];
 
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   let last: GeminiResult = { ok: false, error: "unavailable" };
-  for (const model of models) {
-    last = await callModel(model, key, request);
-    // Only switch to the backup model when the first one is busy, out of quota or missing.
-    // A refusal or a malformed answer would most likely repeat, so we stop there.
-    if (last.ok || (last.error !== "quota" && last.error !== "unavailable")) return last;
+  for (let round = 0; round < 2; round++) {
+    if (round > 0) {
+      // A second round only helps when the models were busy or unreachable; quota stays used up.
+      if (last.ok || last.error !== "unavailable") return last;
+      if (deadline - Date.now() < RETRY_PAUSE_MS + MIN_ATTEMPT_MS) return last;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS));
+    }
+    for (const [i, model] of models.entries()) {
+      const remaining = deadline - Date.now();
+      if (remaining < MIN_ATTEMPT_MS) return last;
+      const timeout = i === 0 && models.length > 1 ? Math.min(PRIMARY_TIMEOUT_MS, remaining) : remaining;
+      last = await callModel(model, key, request, timeout);
+      // Only switch to the backup model when the first one is busy, out of quota or missing.
+      // A refusal or a malformed answer would most likely repeat, so we stop there.
+      if (last.ok || (last.error !== "quota" && last.error !== "unavailable")) return last;
+    }
   }
   return last;
 }
 
-async function callModel(model: string, key: string, request: Request): Promise<GeminiResult> {
+async function callModel(model: string, key: string, request: Request, timeoutMs: number): Promise<GeminiResult> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}/${encodeURIComponent(model)}:generateContent`, {
@@ -68,7 +87,7 @@ async function callModel(model: string, key: string, request: Request): Promise<
           responseJsonSchema: request.schema,
         },
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
   } catch (error) {
