@@ -30,7 +30,7 @@ describe("app navigation", () => {
 
 describe("isActive", () => {
   const dashboard = items.find((i) => i.label === "Dashboard")!;
-  const members = items.find((i) => i.label === "Members & roles")!;
+  const governance = items.find((i) => i.label === "Governance")!;
   const roadmap = items.find((i) => i.label === "Roadmap")!;
 
   it("highlights the dashboard on the list and on challenge pages", () => {
@@ -39,9 +39,12 @@ describe("isActive", () => {
     expect(isActive(dashboard, "/dashboard/organizations/abc")).toBe(false);
   });
 
-  it("highlights members on workspace pages", () => {
-    expect(isActive(members, "/dashboard/organizations/abc")).toBe(true);
-    expect(isActive(members, "/dashboard")).toBe(false);
+  it("highlights Governance on its tabs and the old workspace and audit pages", () => {
+    expect(isActive(governance, "/dashboard/governance")).toBe(true);
+    expect(isActive(governance, "/dashboard/governance/team")).toBe(true);
+    expect(isActive(governance, "/dashboard/organizations/abc")).toBe(true);
+    expect(isActive(governance, "/dashboard/audit")).toBe(true);
+    expect(isActive(governance, "/dashboard")).toBe(false);
   });
 
   it("doesn't match look-alike paths", () => {

@@ -18,9 +18,8 @@ export const APP_NAV: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard", match: ["/dashboard", "/dashboard/challenges"] },
       { label: "Programmes", href: "/dashboard/programs" },
-      { label: "Members & roles", href: "/dashboard/workspace", match: ["/dashboard/workspace", "/dashboard/organizations"] },
       { label: "Notifications", href: "/dashboard/notifications" },
-      { label: "Audit log", href: "/dashboard/audit" },
+      { label: "Governance", href: "/dashboard/governance", match: ["/dashboard/governance", "/dashboard/workspace", "/dashboard/organizations", "/dashboard/audit"] },
     ],
   },
   {
