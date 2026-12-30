@@ -11,7 +11,11 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     if (supabase) {
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) return NextResponse.redirect(new URL("/dashboard", origin));
+      if (!error) {
+        const { error: logError } = await supabase.rpc("log_sign_in");
+        if (logError) console.error("log sign-in failed", logError.code);
+        return NextResponse.redirect(new URL("/dashboard", origin));
+      }
     }
   }
 
