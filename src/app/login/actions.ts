@@ -39,6 +39,11 @@ export async function signIn(
   const { error } = await supabase.auth.signInWithPassword(parsed.value);
   if (error) return { error: friendlyAuthError(error), email: parsed.value.email };
 
+  // Record the sign-in in the audit log of each workspace (Governance → Audit log). A failure
+  // here never blocks signing in.
+  const { error: logError } = await supabase.rpc("log_sign_in");
+  if (logError) console.error("log sign-in failed", logError.code);
+
   // redirect() works by throwing, so it must stay outside any try/catch.
   redirect("/dashboard");
 }
