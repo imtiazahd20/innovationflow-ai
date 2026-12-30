@@ -15,6 +15,7 @@
   --flow-pink: #ff4fa3;
   --flow-cream: #f6f2ea;
   --flow-ink: #0d0d0d;
+  --flow-green: #7ed957;
 }
 
 @theme inline {
@@ -25,6 +26,7 @@
   --color-flow-pink: var(--flow-pink);
   --color-flow-cream: var(--flow-cream);
   --color-flow-ink: var(--flow-ink);
+  --color-flow-green: var(--flow-green);
   /* Heavy, chunky headline font made from fonts every computer already has. */
   --font-display: "Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, sans-serif;
   --color-background: var(--background);
