@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { generateJson, type GeminiError } from "@/lib/ai/gemini";
+import { GOVERNANCE_AI_ERRORS, governedGenerate, type GovernedError } from "@/lib/ai/governed";
 import { isChallengeId } from "@/lib/challenges/ids";
 import { formatDate } from "@/lib/format";
 import { AI_PLAN_SCHEMA, AI_SYSTEM_PROMPT, buildPlanPrompt, normalizeAiPlan } from "@/lib/plan/ai-draft";
@@ -12,7 +12,8 @@ import { todayISO } from "@/lib/validation/challenge";
 
 export type AiDraftResult = { ok: true; plan: PlanInput; note?: string } | { ok: false; error: string };
 
-const ERRORS: Record<GeminiError, string> = {
+const ERRORS: Record<GovernedError, string> = {
+  ...GOVERNANCE_AI_ERRORS,
   "not-configured": "AI drafting isn't switched on yet. Use \"Draft from template\" for now.",
   quota: "The free AI allowance is used up for now. Try again in a minute, or use \"Draft from template\".",
   blocked: "The AI couldn't write a draft for this challenge. Try rewording it, or use \"Draft from template\".",
@@ -41,7 +42,7 @@ export async function draftPlanWithAi(id: string): Promise<AiDraftResult> {
 
   const { data: challenge, error } = await supabase
     .from("challenges")
-    .select("title, business_problem, objectives, target_participants, deadline, audience, delivery")
+    .select("organization_id, title, business_problem, objectives, target_participants, deadline, audience, delivery")
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -51,7 +52,7 @@ export async function draftPlanWithAi(id: string): Promise<AiDraftResult> {
   if (!challenge) return { ok: false, error: "This challenge no longer exists, or you can't manage it." };
 
   const today = todayISO();
-  const result = await generateJson({
+  const result = await governedGenerate(supabase, challenge.organization_id, "plan", {
     system: AI_SYSTEM_PROMPT,
     prompt: buildPlanPrompt(challenge, today, formatDate(challenge.deadline)),
     schema: AI_PLAN_SCHEMA as unknown as Record<string, unknown>,
