@@ -31,6 +31,9 @@ export async function postParticipantComment(
     p_body: body,
     p_files: files,
   });
+  if (error?.message === "comments-closed") {
+    return { error: "The organisers have switched off comments from participants for now." };
+  }
   if (error) console.error("post_comment failed", error.code);
   const message = error ? commentStatusMessage(undefined) : commentStatusMessage(data);
   if (message) return { error: message };
