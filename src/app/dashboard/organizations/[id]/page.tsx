@@ -104,7 +104,12 @@ async function OrganizationContent({ params }: { params: Promise<{ id: string }>
 
       {canSeeActivity ? (
         <section aria-labelledby="activity-heading" className="flex flex-col gap-4 rounded-2xl border-4 border-flow-ink bg-white p-5 shadow-[4px_4px_0_0_#0d0d0d]">
-          <h2 id="activity-heading" className="font-display text-xl font-black uppercase text-flow-ink">Recent activity</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="activity-heading" className="font-display text-xl font-black uppercase text-flow-ink">Recent activity</h2>
+            <Link href={`/dashboard/audit?org=${id}`} className="text-sm font-medium text-flow-blue hover:underline">
+              Full audit log →
+            </Link>
+          </div>
           {activity.length === 0 ? (
             <p className="text-sm text-zinc-800">
               Nothing recorded yet. New challenges, ideas, invitations and role changes will appear here.
