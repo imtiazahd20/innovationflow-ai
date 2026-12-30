@@ -47,6 +47,9 @@ export async function submitIdea(
     p_description: parsed.value.description,
   });
   if (error) {
+    if (error.message === "ideas-closed") {
+      return { error: "The organisers have paused new ideas for now. Please check back later.", values };
+    }
     console.error("submitIdea failed", error.code);
     return { error: submitStatusMessage(undefined) ?? undefined, values };
   }

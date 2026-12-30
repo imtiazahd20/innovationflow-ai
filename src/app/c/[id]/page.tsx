@@ -60,6 +60,8 @@ async function PublicChallenge({ params }: Props) {
   }
   const challenge = parsePublicChallenge(data);
   if (!challenge) notFound();
+  // Governance → Controls can stop new ideas for a whole workspace (the database refuses them too).
+  const ideasOpen = (data as { ideas_open?: unknown } | null)?.ideas_open !== false;
   const status = toStatus(challenge.status);
   const closed = status === "completed" || isClosed(challenge.deadline, todayISO());
   const stage =
@@ -193,6 +195,10 @@ async function PublicChallenge({ params }: Props) {
         ) : closed ? (
           <p className="rounded-xl border-2 border-flow-ink bg-white p-5 text-flow-ink">
             Submissions for this challenge closed on {formatDate(challenge.deadline)}.
+          </p>
+        ) : !ideasOpen ? (
+          <p className="rounded-xl border-2 border-flow-ink bg-white p-5 text-flow-ink">
+            The organisers have paused new ideas for now. Please check back later.
           </p>
         ) : (
           <IdeaForm action={submitIdea.bind(null, id)} />
