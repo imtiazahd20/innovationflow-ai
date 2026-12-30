@@ -68,6 +68,9 @@ async function DashboardContent({
   // Claims any workspace invitations sent to this email, and gives a new person a workspace.
   const workspaces = (await prepareWorkspaces(supabase, data.user.id)) ?? [];
   const managed = workspaces.filter((w) => canManageChallenges(w.roles));
+  // Workspaces where an admin has paused this person (Governance → Team & roles).
+  const { data: pausedRows } = await supabase.rpc("my_paused_workspaces");
+  const paused = (pausedRows as { id: string; name: string }[] | null) ?? [];
   const workspaceName = new Map(workspaces.map((w) => [w.id, w.name]));
 
   // Row Level Security means this only returns challenges in workspaces where this person is
@@ -146,6 +149,11 @@ async function DashboardContent({
 
       {!loadFailed && challenges.length > 0 ? <OverviewStrip overview={overview} ideasKnown={!ideasError} judging={progress?.overall ?? null} /> : null}
 
+      {paused.length > 0 ? (
+        <p role="status" className="rounded-xl border-2 border-flow-ink bg-flow-yellow p-4 text-sm text-flow-ink">
+          Your access to {paused.map((p) => p.name).join(", ")} is paused by an admin. Ask them to resume it.
+        </p>
+      ) : null}
       <WorkspaceList workspaces={workspaces} />
 
       {saved || deleted ? (
@@ -280,7 +288,7 @@ function OverviewStrip({
   );
 }
 
-// The workspaces this person belongs to, each linking to its members and settings.
+// The workspaces this person belongs to, each linking to its Governance (team and settings).
 function WorkspaceList({ workspaces }: { workspaces: Workspace[] }) {
   if (workspaces.length === 0) return null;
   return (
@@ -292,7 +300,7 @@ function WorkspaceList({ workspaces }: { workspaces: Workspace[] }) {
         {workspaces.map((w) => (
           <li key={w.id}>
             <Link
-              href={`/dashboard/organizations/${w.id}`}
+              href={`/dashboard/governance/team?org=${w.id}`}
               className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-flow-ink bg-white px-3 py-2 text-sm text-flow-ink transition-colors hover:bg-flow-yellow/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flow-ink"
             >
               <span className="font-bold">{w.name}</span>
